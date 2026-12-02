@@ -2,7 +2,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import Dialog from '../ui/arcane/compat/Dialog.vue'
 import Button from '../ui/arcane/compat/Button.vue'
-import InputText from 'primevue/inputtext'
+import InputText from '../ui/arcane/compat/InputText.vue'
 import GameIcon from './GameIcon.vue'
 
 /* A confirmation for what cannot be undone: it goes ahead only once the code it shows is typed in */

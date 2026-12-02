@@ -2,7 +2,7 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from '../ui/arcane/compat/Button.vue'
-import Select from 'primevue/select'
+import Select from '../ui/arcane/compat/Select.vue'
 import InputNumber from 'primevue/inputnumber'
 import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
 import { G, state } from '../game/engine.js'

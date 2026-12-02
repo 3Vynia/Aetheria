@@ -2,7 +2,7 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from '../ui/arcane/compat/Button.vue'
-import InputText from 'primevue/inputtext'
+import InputText from '../ui/arcane/compat/InputText.vue'
 import { G, state } from '../game/engine.js'
 import { PETS, PET_MAP, petOdds } from '../game/data/pets.js'
 import { SKILLS } from '../game/data/skills.js'
@@ -77,7 +77,7 @@ const nickInput = ref()
 function startRename() {
   nick.value = care.value.nick || ''
   renaming.value = true
-  nextTick(() => nickInput.value?.$el?.focus())
+  nextTick(() => (nickInput.value?.$el || nickInput.value)?.focus?.())
 }
 function saveRename() { if (renaming.value) { G.renamePet(viewId.value, nick.value); renaming.value = false } }
 watch(viewId, () => (renaming.value = false))

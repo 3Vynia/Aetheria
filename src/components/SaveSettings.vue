@@ -1,8 +1,8 @@
 <script setup>
 import { ref, toRaw, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import InputText from 'primevue/inputtext'
-import Textarea from 'primevue/textarea'
+import InputText from '../ui/arcane/compat/InputText.vue'
+import Textarea from '../ui/arcane/compat/Textarea.vue'
 import Button from '../ui/arcane/compat/Button.vue'
 import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
 import { useConfirm } from '../ui/arcane/compat/confirm'

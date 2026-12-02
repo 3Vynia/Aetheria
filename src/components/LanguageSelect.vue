@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Select from 'primevue/select'
+import Select from '../ui/arcane/compat/Select.vue'
 import { LOCALES, PLAYABLE, setLocale, progressOf } from '../i18n/index.js'
 
 defineProps({ inputId: { type: String, default: 'language-select' } })

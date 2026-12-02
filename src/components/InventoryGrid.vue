@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import InputText from 'primevue/inputtext'
-import IconField from 'primevue/iconfield'
-import InputIcon from 'primevue/inputicon'
+import InputText from '../ui/arcane/compat/InputText.vue'
+import IconField from '../ui/arcane/compat/IconField.vue'
+import InputIcon from '../ui/arcane/compat/InputIcon.vue'
 import { G, state } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
 import { CATEGORY_GROUPS, CATEGORIES, CATEGORY_ICON, itemCategory, groupOf } from '../game/data/categories.js'

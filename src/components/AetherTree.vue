@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from '../ui/arcane/compat/Button.vue'
-import Select from 'primevue/select'
+import Select from '../ui/arcane/compat/Select.vue'
 import { G, state } from '../game/engine.js'
 import { BRANCHES, UPGRADES, TIER_GATE, OATH_GATE, SOCKET_GATE, CROWNS, KEYSTONES, OATHS, GEM_COLORS, GEM_UNIQUES } from '../game/data/aether.js'
 import { SKILLS } from '../game/data/skills.js'

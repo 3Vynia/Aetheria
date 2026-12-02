@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Textarea from 'primevue/textarea'
+import Textarea from '../ui/arcane/compat/Textarea.vue'
 import Button from '../ui/arcane/compat/Button.vue'
 import SelectButton from '../ui/arcane/compat/SelectButton.vue'
 import { G, state } from '../game/engine.js'
