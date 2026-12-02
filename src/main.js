@@ -1,7 +1,6 @@
 import { createApp } from 'vue'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
-import ConfirmationService from 'primevue/confirmationservice'
 import Tooltip from './directives/tooltip.js'
 import 'primeicons/primeicons.css'
 import './styles/main.css'
@@ -61,7 +60,6 @@ async function boot() {
   const app = createApp(App)
     .use(PrimeVue, { theme: { preset: AetheriaPreset, options: { darkModeSelector: '.app-dark', cssLayer: false } }, ripple: true })
     .use(ToastService)
-    .use(ConfirmationService)
     .use(i18n)
     .use(router)
     .directive('tooltip', Tooltip)

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useConfirm } from 'primevue/useconfirm'
+import { useConfirm } from '../ui/arcane/compat/confirm'
 import { SET_OF } from '../game/data/sets.js'
 import { findAction } from '../game/data/actions.js'
 import Tabs from 'primevue/tabs'

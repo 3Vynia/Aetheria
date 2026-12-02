@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import Dialog from 'primevue/dialog'
+import Dialog from '../ui/arcane/compat/Dialog.vue'
 import Button from '../ui/arcane/compat/Button.vue'
 import { G } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'

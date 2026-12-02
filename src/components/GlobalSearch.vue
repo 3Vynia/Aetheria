@@ -2,7 +2,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import Dialog from 'primevue/dialog'
+import Dialog from '../ui/arcane/compat/Dialog.vue'
 import { G } from '../game/engine.js'
 import { SKILLS } from '../game/data/skills.js'
 import { ITEMS } from '../game/data/items.js'

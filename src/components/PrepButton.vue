@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Dialog from 'primevue/dialog'
+import Dialog from '../ui/arcane/compat/Dialog.vue'
 import SelectButton from '../ui/arcane/compat/SelectButton.vue'
 import { G, state } from '../game/engine.js'
 import { fmt } from '../game/format.js'

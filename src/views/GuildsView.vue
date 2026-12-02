@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { wantedFocus } from '../ui/focus.js'
 import { useI18n } from 'vue-i18n'
-import { useConfirm } from 'primevue/useconfirm'
+import { useConfirm } from '../ui/arcane/compat/confirm'
 import Button from '../ui/arcane/compat/Button.vue'
 import SelectButton from '../ui/arcane/compat/SelectButton.vue'
 import { G, state } from '../game/engine.js'

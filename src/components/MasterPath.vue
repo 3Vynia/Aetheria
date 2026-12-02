@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useConfirm } from 'primevue/useconfirm'
+import { useConfirm } from '../ui/arcane/compat/confirm'
 import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { EMBLEMS, TASK_TYPES, LEADER_PERK, LEADER_PAY, SEAL_SHARE } from '../game/data/guilds.js'
