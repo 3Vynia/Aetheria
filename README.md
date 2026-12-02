@@ -145,7 +145,7 @@
 
 | Part | Tools |
 |---|---|
-| **Framework** | [Vue 3](https://vuejs.org/) and [PrimeVue 4](https://primevue.org/) |
+| **Framework** | [Vue 3](https://vuejs.org/), with its own interface pieces |
 | **Build** | [Vite](https://vite.dev/), plus a single-file build that runs straight from disk |
 | **Languages** | [vue-i18n](https://vue-i18n.intlify.dev/), every key checked in CI |
 | **Sound** | WebAudio only: music, ambience, alerts and voices are synthesised |
