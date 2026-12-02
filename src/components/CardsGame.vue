@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { handValue } from '../game/tavernGames.js'
 import { BLACKJACK, KEEPER_STANDS, SUIT_LOOK } from '../game/data/tavern.js'

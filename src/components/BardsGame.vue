@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { BARD_ROUNDS, BARD_TIME, BARD_PAYS } from '../game/data/tavern.js'
 import { fmt } from '../game/format.js'

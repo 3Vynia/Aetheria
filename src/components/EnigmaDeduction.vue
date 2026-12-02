@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G } from '../game/engine.js'
 import { AREAS } from '../game/data/combat.js'
 import { ITEMS } from '../game/data/items.js'

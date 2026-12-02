@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import ToggleSwitch from 'primevue/toggleswitch'
+import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
 import { G, state } from '../game/engine.js'
 import { ABILITY_MAP, ABILITY_SKILL, BAR_SIZE } from '../game/data/fighting.js'
 import { abilityText } from '../ui/abilities.js'

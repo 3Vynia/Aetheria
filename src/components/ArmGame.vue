@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { ARM_RIVALS, ARM_TIME, ARM_PRESS, armFormKind } from '../game/data/tavern.js'
 import { fmt } from '../game/format.js'

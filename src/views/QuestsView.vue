@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import SelectButton from 'primevue/selectbutton'
-import Button from 'primevue/button'
+import SelectButton from '../ui/arcane/compat/SelectButton.vue'
+import Button from '../ui/arcane/compat/Button.vue'
 import Tag from 'primevue/tag'
 import { G } from '../game/engine.js'
 import { QUESTS, QUEST_STAT_ICONS } from '../game/data/progression.js'

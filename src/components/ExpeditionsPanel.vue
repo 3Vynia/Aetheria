@@ -1,9 +1,9 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
-import SelectButton from 'primevue/selectbutton'
-import ToggleSwitch from 'primevue/toggleswitch'
+import Button from '../ui/arcane/compat/Button.vue'
+import SelectButton from '../ui/arcane/compat/SelectButton.vue'
+import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
 import { G, state } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
 import { EXPEDITIONS, EXPEDITION_DURATIONS, RARITIES, TRIP_EVENTS, tripEventCount, HOME_CHANCE } from '../game/data/tavern.js'

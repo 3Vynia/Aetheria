@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { TOWER_SHOP, monsterLevel } from '../game/data/combat.js'
 import { TOWER_AFFIXES, AFFIX_TOKENS, affixOf, guardianOf, guardianReward } from '../game/data/tower.js'

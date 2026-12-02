@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onUnmounted } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { runeTone } from '../game/voices.js'
 import GameIcon from './GameIcon.vue'
 

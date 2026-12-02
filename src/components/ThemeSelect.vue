@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import SelectButton from 'primevue/selectbutton'
+import SelectButton from '../ui/arcane/compat/SelectButton.vue'
 import { THEMES, themePref, setTheme } from '../theme.js'
 
 const { t } = useI18n()

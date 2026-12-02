@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { state } from '../game/engine.js'
 import { play } from '../game/sound.js'

@@ -1,10 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
-import ToggleSwitch from 'primevue/toggleswitch'
+import Button from '../ui/arcane/compat/Button.vue'
+import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
 import Slider from 'primevue/slider'
-import SelectButton from 'primevue/selectbutton'
+import SelectButton from '../ui/arcane/compat/SelectButton.vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { G, state } from '../game/engine.js'
 import { PALETTES, PROFILE_IDS } from '../game/data/audio.js'

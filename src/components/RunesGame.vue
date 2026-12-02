@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { useI18n } from 'vue-i18n'
 import { G, state } from '../game/engine.js'
 import { RUNE_PAYS, RUNE_SWAPS } from '../game/data/tavern.js'

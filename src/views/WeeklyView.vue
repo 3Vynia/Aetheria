@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { ITEMS, STAT_LABELS } from '../game/data/items.js'
 import { WEEKLY_BOSSES, WEEKLY_MIN_CL, MILESTONES, ATTEMPT_TIME, ENRAGE_EVERY, ENRAGE_STEP, milestoneReward } from '../game/data/weekly.js'

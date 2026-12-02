@@ -1,10 +1,10 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import Select from 'primevue/select'
 import InputNumber from 'primevue/inputnumber'
-import ToggleSwitch from 'primevue/toggleswitch'
+import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
 import { G, state } from '../game/engine.js'
 import { CONDITIONS, ACTIONS_LIST, MAX_RULES, TEMPLATES, SLAYER_KINDS } from '../game/data/routines.js'
 import { ACTIONS, findAction } from '../game/data/actions.js'

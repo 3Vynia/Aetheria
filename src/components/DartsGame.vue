@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { DART_RINGS, DART_THROWS, DART_PAYS } from '../game/data/tavern.js'
 import { fmt } from '../game/format.js'

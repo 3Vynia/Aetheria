@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
-import Button from 'primevue/button'
-import ToggleSwitch from 'primevue/toggleswitch'
+import Button from '../ui/arcane/compat/Button.vue'
+import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
 import { G, state } from '../game/engine.js'
 import { MERC_ROLES, MERC_ROLE_IDS, UNIQUE_MERCS, UNIQUE_IDS, wageOf, mercXpNeed, mercPower, mercIcon, mercTint } from '../game/data/company.js'
 import { mercName } from '../ui/company.js'

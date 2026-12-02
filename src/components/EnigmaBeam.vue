@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G } from '../game/engine.js'
 import { traceBeam, beamSolved } from '../game/data/enigmas.js'
 import { play } from '../game/sound.js'

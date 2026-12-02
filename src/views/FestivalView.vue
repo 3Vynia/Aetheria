@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { FESTIVALS, TOKENS, TRACK, FAIRS, FAIR_REWARDS, MARKET, TOWER_RUSH_MULT, OMEN_NIGHT_MULT, festivalAt, nextFestival, windowFor, shopFor, fairAt, upcomingFairs } from '../game/data/festivals.js'
 import { TITLE_MAP, titled } from '../game/data/cosmetics.js'

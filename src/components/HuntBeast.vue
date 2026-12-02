@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { ROAMERS, ROAM_TIERS, ROAM_KILL } from '../game/data/hunt.js'
 import { fmt, fmtTime } from '../game/format.js'

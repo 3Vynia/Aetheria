@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { monsterLevel } from '../game/data/combat.js'
 import { MECHS } from '../game/data/fighting.js'

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { G } from '../game/engine.js'
 import { continueGame, startNewGame } from '../game/loop.js'

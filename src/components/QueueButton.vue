@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import Popover from 'primevue/popover'
 import InputNumber from 'primevue/inputnumber'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 
 // Adds an action to the queue with a repeat count

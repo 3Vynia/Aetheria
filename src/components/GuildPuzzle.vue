@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { LOCK_DIGITS, LOCK_FACES } from '../game/data/guilds.js'
 import { fmtTime } from '../game/format.js'

@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
-import Button from 'primevue/button'
-import ToggleSwitch from 'primevue/toggleswitch'
-import SelectButton from 'primevue/selectbutton'
+import Button from '../ui/arcane/compat/Button.vue'
+import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
+import SelectButton from '../ui/arcane/compat/SelectButton.vue'
 import { useI18n } from 'vue-i18n'
 import RelicForge from '../components/RelicForge.vue'
 import { G, state } from '../game/engine.js'

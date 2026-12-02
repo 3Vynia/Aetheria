@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { TABA_FACES } from '../game/data/tavern.js'
 import { fmt } from '../game/format.js'

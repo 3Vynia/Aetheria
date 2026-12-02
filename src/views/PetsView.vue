@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import InputText from 'primevue/inputtext'
 import { G, state } from '../game/engine.js'
 import { PETS, PET_MAP, petOdds } from '../game/data/pets.js'

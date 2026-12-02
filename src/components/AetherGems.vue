@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { GEM_COLORS, GEM_UNIQUES, GEM_REROLL, GEM_UPGRADE, GEM_SALVAGE, GEMS_MAX, GEM_RARITIES } from '../game/data/aether.js'
 import { modText } from '../i18n/mods.js'

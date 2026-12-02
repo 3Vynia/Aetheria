@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { MILESTONES, ASC_POINTS_PER_TRIAL } from '../game/data/aether.js'
 import { modText } from '../i18n/mods.js'

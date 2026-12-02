@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch, onUnmounted } from 'vue'
 import Dialog from 'primevue/dialog'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { state } from '../game/engine.js'
 import { drawCard } from '../ui/heroCard.js'
 

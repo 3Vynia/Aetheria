@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import Dialog from 'primevue/dialog'
 import { G, state } from '../game/engine.js'
 import { AFFAIRS, AFFAIR_TRIES } from '../game/data/affairs.js'

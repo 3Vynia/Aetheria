@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import Dialog from 'primevue/dialog'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import InputText from 'primevue/inputtext'
 import GameIcon from './GameIcon.vue'
 

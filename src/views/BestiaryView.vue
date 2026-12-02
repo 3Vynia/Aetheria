@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
-import SelectButton from 'primevue/selectbutton'
+import Button from '../ui/arcane/compat/Button.vue'
+import SelectButton from '../ui/arcane/compat/SelectButton.vue'
 import { G } from '../game/engine.js'
 import { monsterLevel } from '../game/data/combat.js'
 import { ITEMS } from '../game/data/items.js'

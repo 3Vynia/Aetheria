@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Dialog from 'primevue/dialog'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
 import { MYTHIC_TIERS, MYTHIC_DROPS } from '../game/data/mythics.js'

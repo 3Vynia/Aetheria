@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { help } from '../ui/tips.js'
 import { G, state } from '../game/engine.js'

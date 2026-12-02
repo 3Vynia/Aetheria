@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { EMBLEMS, ROLE_ICONS } from '../game/data/guilds.js'
 import { HALL_ROOMS, HALL_MAX, HALL_STORE_HOURS, JOB_HOURS, MEMBER_MAX_LEVEL, ROOM_EFFECT, memberXpFor, lineOf } from '../game/data/guildHall.js'

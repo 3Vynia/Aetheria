@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G } from '../game/engine.js'
 import { CATEGORY_GROUPS, CATEGORY_ICON } from '../game/data/categories.js'
 import { PAGES, PAGE_REWARDS, pageGold } from '../game/data/codex.js'

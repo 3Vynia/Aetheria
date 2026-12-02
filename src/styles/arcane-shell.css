@@ -167,3 +167,17 @@ body.arcane .p-tab:not(.p-tab-active):hover { color: var(--a-ink); background: c
 body.arcane .p-tab-active { color: var(--a-gold-hi); }
 body.arcane .p-tablist-active-bar { background: linear-gradient(90deg, transparent, var(--a-gold), transparent); height: 2px; box-shadow: 0 0 10px var(--a-gold); }
 body.arcane .p-tabpanels { background: transparent; }
+
+/* ---------- more button colours ---------- */
+body.arcane .p-button.p-button-success { background: linear-gradient(180deg, #b6f5cf, #6fe0a0 50%, #2f9a62); border-color: #c8f8da; color: #06301a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #1d5e3c; }
+body.arcane .p-button.p-button-info { background: linear-gradient(180deg, #c6f0ff, #7fdcff 50%, #2a8fbd); border-color: #d6f4ff; color: #062033; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #0e4a66; }
+body.arcane .p-button.p-button-warn { background: linear-gradient(180deg, #ffd9a6, #ffb35c 50%, #c27118); border-color: #ffe0b8; color: #2e1700; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #6b3c08; }
+body.arcane .p-button.p-button-help { background: linear-gradient(180deg, #ddd0ff, #a98bff 50%, #6a48d6); border-color: #e4daff; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #3a2580; }
+body.arcane .p-button.p-button-contrast { background: var(--a-ink); border-color: var(--a-ink); color: var(--a-sky); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); }
+/* outlined and text buttons keep their colour in the text and rim */
+body.arcane .p-button.p-button-outlined.p-button-danger, body.arcane .p-button.p-button-text.p-button-danger { color: var(--a-ruby); }
+body.arcane .p-button.p-button-outlined.p-button-danger { background: color-mix(in srgb, var(--a-ruby) 8%, transparent); border-color: color-mix(in srgb, var(--a-ruby) 50%, transparent); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); }
+body.arcane .p-button.p-button-outlined.p-button-success, body.arcane .p-button.p-button-text.p-button-success { color: var(--a-leaf); background: transparent; }
+body.arcane .p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success) { color: var(--a-gold-hi); border-color: color-mix(in srgb, var(--a-gold) 50%, transparent); }
+body.arcane .p-button.p-button-text:not(.p-button-danger):not(.p-button-success):not(.p-button-secondary) { color: var(--a-gold-hi); }
+body.arcane .p-button.p-button-rounded { border-radius: 999px; }

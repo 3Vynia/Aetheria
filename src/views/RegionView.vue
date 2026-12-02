@@ -1,7 +1,7 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { HOME_DMG, HOME_LOOT, RIVAL_DMG } from '../game/data/races.js'
 import { AREAS, MONSTERS } from '../game/data/combat.js'

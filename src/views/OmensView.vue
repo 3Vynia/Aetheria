@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Button from 'primevue/button'
+import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { OMENS, RARITIES, RARITY_TINT, OFFERING_COST, WISHES, WISH_LIMIT, BOONS, RELICS, omenMonster } from '../game/data/omens.js'
 import { PETS } from '../game/data/pets.js'

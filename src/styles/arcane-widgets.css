@@ -1,0 +1,30 @@
+/* =========================================================
+   The base shape of the arcane widgets that replace PrimeVue's Button, SelectButton and ToggleSwitch
+   (src/ui/arcane/compat). Colours and the arcane finish come from arcane-shell.css.
+   ========================================================= */
+.p-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.55rem 1.15rem; border: 1px solid transparent; cursor: pointer; user-select: none;
+  font: 700 0.95rem/1.2 var(--font); text-decoration: none; vertical-align: bottom; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.p-button-sm { font-size: 0.85rem; padding: 0.4rem 0.9rem; gap: 0.4rem; }
+.p-button-lg { font-size: 1.1rem; padding: 0.7rem 1.4rem; }
+.p-button-icon-only { padding-inline: 0; width: 2.5rem; }
+.p-button-sm.p-button-icon-only { width: 2.1rem; }
+.p-button-fluid { width: 100%; }
+.p-button-vertical { flex-direction: column; }
+.p-button:disabled { cursor: not-allowed; }
+.p-button-label { overflow: hidden; text-overflow: ellipsis; }
+.p-button-badge { min-width: 1.2rem; height: 1.2rem; padding: 0 0.3rem; display: grid; place-items: center; font-size: 0.7rem; border-radius: 99px; background: rgba(0, 0, 0, 0.3); }
+.p-selectbutton { display: inline-flex; flex-wrap: nowrap; max-width: 100%; }
+.p-togglebutton { display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; border: 0; background: transparent; cursor: pointer; font: 700 0.95rem/1.2 var(--font); color: inherit; min-width: 0; }
+.p-togglebutton-sm { font-size: 0.85rem; padding: 0.35rem 0.8rem; }
+.p-togglebutton:disabled { cursor: not-allowed; opacity: 0.6; }
+.p-togglebutton-content { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 0; }
+.p-togglebutton-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-toggleswitch { position: relative; display: inline-block; width: 2.6rem; height: 1.5rem; flex-shrink: 0; }
+.p-toggleswitch-input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+.p-toggleswitch.p-disabled { opacity: 0.55; }
+.p-toggleswitch.p-disabled .p-toggleswitch-input { cursor: not-allowed; }
+.p-toggleswitch-slider { position: absolute; inset: 0; border-radius: 99px; transition: background 0.25s; }
+.p-toggleswitch-handle { position: absolute; top: 50%; left: 0.22rem; width: 1.05rem; height: 1.05rem; transform: translateY(-50%); transition: left 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); }
+.p-toggleswitch-checked .p-toggleswitch-handle { left: calc(100% - 1.27rem); }
+.p-toggleswitch-input:focus-visible + .p-toggleswitch-slider { outline: 2px solid var(--a-aether, #7fdcff); outline-offset: 2px; }
