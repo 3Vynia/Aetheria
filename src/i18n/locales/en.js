@@ -1,4 +1,4 @@
-export default {
+export default { moments: { mastered: "Mastered!", masteredText: "{skill} has reached level 99.", leader: "Guild leader!", leaderText: "The seat of {guild} is yours.", beast: "Beast slain!", tap: "Tap to continue" },
   app: { tagline: 'Idle Realms' },
 
   common: {
@@ -1473,7 +1473,7 @@ export default {
     },
   },
 
-  settings: { translations: 'Translations', translationsThanks: 'Translated by players of Aetheria. Thank you!',
+  settings: { fxLevels: { full: "Full", reduced: "Reduced", minimal: "Minimal" }, fxHint: "Reduced stops what moves all the time; minimal also drops the glass blur, the lightest for slow devices.", fx: "Visual effects", translations: 'Translations', translationsThanks: 'Translated by players of Aetheria. Thank you!',
     sectionsLabel: "Settings sections",
     offlineSummary: "Welcome-back summary",
     offlineSummaryHint: "When you come back, show what your hero did while you were away.",

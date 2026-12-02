@@ -39,6 +39,7 @@ import MythicFound from './components/MythicFound.vue'
 import GameIcon from './components/GameIcon.vue'
 import ItemTile from './components/ItemTile.vue'
 import OfflineSummary from './components/OfflineSummary.vue'
+import GrandMoment from './components/GrandMoment.vue'
 import TitleScreen from './components/TitleScreen.vue'
 import BottomNav from './components/BottomNav.vue'
 import TutorialCoach from './components/TutorialCoach.vue'
@@ -289,6 +290,7 @@ function startAdventure() {
 
 <template>
   <div class="bg-aura" aria-hidden="true" />
+  <div class="a-sky" aria-hidden="true"><i /><i /><i /></div>
 
   <TitleScreen v-if="!session.inGame" />
 
@@ -402,6 +404,7 @@ function startAdventure() {
   </Dialog>
 
   <OfflineSummary />
+  <GrandMoment />
 
 
   <Dialog :visible="session.inGame && session.welcome" modal :header="$t('welcome.title', { name: state.name })" style="width: min(540px, calc(100vw - 32px))" @update:visible="session.welcome = false">

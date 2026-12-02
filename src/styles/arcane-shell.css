@@ -1,0 +1,169 @@
+/* =========================================================
+   ARCANE SHELL — dresses the whole game in the arcane look while the screens move over one by one.
+   The old tokens are pointed at the arcane ones, so every screen turns to glass and forged gold at once;
+   the frame (rail, HUD, dock, bottom bar), the shared pieces (panels, tiles, bars, tags) and the
+   PrimeVue widgets still in use are restyled here. Applies under body.arcane, in both themes.
+   ========================================================= */
+body.arcane {
+  --bg: var(--a-sky);
+  --bg-2: var(--a-sky-2);
+  --panel: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass) 55%);
+  --panel-solid: var(--a-glass-solid);
+  --panel-hi: var(--a-glass-hi);
+  --glass: var(--a-glass-solid);
+  --line: var(--a-edge);
+  --line-hi: var(--a-edge-hi);
+  --ink: var(--a-ink);
+  --ink-2: var(--a-ink-2);
+  --muted: var(--a-mist);
+  --faint: var(--a-faint);
+  --gold: var(--a-gold);
+  --gold-hi: var(--a-gold-hi);
+  --gold-lo: var(--a-gold-lo);
+  --gold-grad: linear-gradient(180deg, #ffe7a8, #f0c46a 45%, #c68a2a);
+  --on-gold: #2a1a05;
+  --sky: var(--a-aether);
+  --violet: var(--a-arcane);
+  --danger: var(--a-ruby);
+  --ok: var(--a-leaf);
+  --tint-1: color-mix(in srgb, var(--a-ink) 3%, transparent);
+  --tint-2: color-mix(in srgb, var(--a-ink) 6%, transparent);
+  --tint-3: color-mix(in srgb, var(--a-ink) 10%, transparent);
+  --track: var(--a-track);
+  --sidebar-bg: linear-gradient(180deg, var(--a-glass-hi), var(--a-glass));
+  --topbar-bg: transparent;
+  --dock-bg: var(--a-glass-solid);
+  --banner-bg: linear-gradient(140deg, var(--a-glass-hi), var(--a-glass) 60%);
+  --arena-bg: linear-gradient(140deg, var(--a-glass-hi), var(--a-glass) 60%);
+  --radius: 18px;
+  --shadow: var(--a-shadow);
+  background: var(--a-sky);
+}
+body.arcane .bg-aura { display: none; }
+
+/* ---------- glass panels ---------- */
+body.arcane .panel, body.arcane .card, body.arcane .banner, body.arcane .group-head, body.arcane .guild, body.arcane .member {
+  background: var(--panel); border-color: var(--a-edge); backdrop-filter: blur(var(--a-blur)) saturate(1.5); -webkit-backdrop-filter: blur(var(--a-blur)) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--a-shadow); }
+body.arcane .card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+body.arcane .card:hover { border-color: color-mix(in srgb, var(--a-gold) 35%, var(--a-edge)); }
+/* the banner of each screen: a gold filigree in its corner, like the panels of the catalogue */
+body.arcane .banner { border-radius: 24px; }
+body.arcane .banner::before { content: ''; position: absolute; top: 8px; left: 8px; width: 38px; height: 38px; pointer-events: none; opacity: 0.7;
+  background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23f0c46a' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 22V8q0-6 6-6h14M2 14q8 0 8-8M6 30q-2-12 10-24M30 6Q18 4 6 16'/%3E%3C/svg%3E"); }
+body.arcane .panel-title, body.arcane .card-name { color: var(--a-ink); }
+body.arcane .panel-title .gi { color: var(--a-gold); }
+body.arcane .section-title { color: var(--a-mist); }
+body.arcane .section-title::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); background: var(--a-gold); flex-shrink: 0; opacity: 0.85; }
+body.arcane .section-title::after { background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold) 40%, transparent), transparent); }
+
+/* ---------- tiles: a hexagon behind the icon, tinted as before; the count stays readable ---------- */
+body.arcane .tile { isolation: isolate; background: none; box-shadow: none; border-radius: 0; color: color-mix(in srgb, var(--t) 25%, #fff); }
+body.arcane .tile::before { content: ''; position: absolute; inset: -2px -1px; z-index: -1; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--t) 50%, transparent), color-mix(in srgb, var(--t) 18%, var(--a-glass-solid)) 75%); }
+body.arcane .tile::after { content: ''; position: absolute; inset: -2px -1px; z-index: -1; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); padding: 1.5px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 85%, #fff), color-mix(in srgb, var(--t) 30%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+:root[data-theme="light"] body.arcane .tile { color: color-mix(in srgb, var(--t) 70%, #000); }
+body.arcane .tile .gi { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); }
+body.arcane .tile .qty { padding: 0 4px; border-radius: 6px; background: rgba(10, 8, 20, 0.78); text-shadow: none; right: -3px; bottom: -2px; line-height: 15px; }
+body.arcane .tile.myth { box-shadow: none; filter: drop-shadow(0 0 10px var(--m)); }
+body.arcane .tile.myth::after { background: var(--m); }
+
+/* ---------- bars: tubes of light ---------- */
+body.arcane .bar { height: 10px; border-radius: 99px; background: var(--a-track); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 1px var(--a-edge); }
+body.arcane .bar.thick { height: 14px; }
+body.arcane .bar > i { border-radius: 99px; position: relative; box-shadow: 0 0 10px -2px var(--c, var(--a-gold)); }
+body.arcane .bar > i::after { content: ''; position: absolute; inset: 1px 5px auto; height: 35%; border-radius: 99px; background: rgba(255, 255, 255, 0.45); }
+
+/* ---------- tags: chips ---------- */
+body.arcane .tag { background: color-mix(in srgb, var(--a-ink) 7%, transparent); border-color: var(--a-edge); }
+body.arcane .tag.gold { color: var(--a-gold-hi); border-color: color-mix(in srgb, var(--a-gold) 40%, transparent); background: color-mix(in srgb, var(--a-gold) 12%, transparent); }
+
+/* ---------- the rail ---------- */
+body.arcane .sidebar { background: var(--sidebar-bg); border-right: 1px solid var(--a-edge); backdrop-filter: blur(var(--a-blur)) saturate(1.4); -webkit-backdrop-filter: blur(var(--a-blur)) saturate(1.4); }
+body.arcane .brand-mark { border-radius: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); height: 50px; background: linear-gradient(180deg, #ffe7a8, #f0c46a 50%, #b9822c); box-shadow: none; filter: drop-shadow(0 0 12px rgba(240, 196, 106, 0.5)); }
+body.arcane .brand-name { background: linear-gradient(90deg, var(--a-ink), var(--a-gold), var(--a-ink)); background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: a-sheen 8s linear infinite; }
+@keyframes a-sheen { to { background-position: 200% 0; } }
+body.arcane .nav-item { border-radius: 12px; }
+body.arcane .nav-item.active { background: linear-gradient(90deg, color-mix(in srgb, var(--a-aether) 20%, transparent), color-mix(in srgb, var(--a-arcane) 6%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-aether) 30%, transparent); }
+body.arcane .nav-item.active::before { background: var(--a-aether); box-shadow: 0 0 10px var(--a-aether); }
+body.arcane .nav-icon { border-radius: 0; border: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); background: color-mix(in srgb, var(--a-ink) 8%, transparent); height: 31px; }
+body.arcane .nav-item.active .nav-icon { background: color-mix(in srgb, var(--a-aether) 22%, transparent); color: var(--a-aether); }
+body.arcane .nav-badge { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(180deg, #ffe7a8, #f0c46a); color: #2a1a05; }
+
+/* ---------- the HUD ---------- */
+body.arcane .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--a-sky) 85%, transparent), transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 0; }
+body.arcane .topbar-title { font-family: var(--a-display); }
+body.arcane .chip, body.arcane .hero-chip { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border-color: var(--a-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+body.arcane .chip:hover, body.arcane .hero-chip:hover { border-color: color-mix(in srgb, var(--a-gold) 40%, var(--a-edge)); }
+body.arcane .mini-hp { height: 7px; background: var(--a-track); box-shadow: inset 0 0 0 1px var(--a-edge); }
+body.arcane .mini-hp > i { background: linear-gradient(90deg, #b8243a, #ff7a8c); box-shadow: 0 0 8px -1px #ff7a8c; }
+
+/* ---------- dock and phone bar ---------- */
+body.arcane .dock-inner { background: var(--a-glass-solid); border-color: var(--a-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px -20px rgba(0, 0, 0, 0.9); }
+body.arcane .bottom-nav { background: color-mix(in srgb, var(--a-glass-solid) 92%, transparent); border-top: 1px solid var(--a-edge); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+/* ---------- PrimeVue, until each piece is replaced: buttons ---------- */
+body.arcane .p-button { position: relative; overflow: hidden; border-radius: 999px; font-family: var(--a-font); font-weight: 700; letter-spacing: 0.02em; transition: transform 0.12s, box-shadow 0.12s, filter 0.2s;
+  background: linear-gradient(180deg, #ffe7a8, #f0c46a 45%, #c68a2a); border: 1px solid #f6d58a; color: #2a1a05; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #6f4b1e, 0 10px 20px -14px #6f4b1e; }
+body.arcane .p-button:not(:disabled):hover { background: linear-gradient(180deg, #fff0c4, #f6cf7d 45%, #d1952f); border-color: #ffe0a0; color: #2a1a05; filter: brightness(1.04); }
+body.arcane .p-button:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+body.arcane .p-button::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.45) 50%, transparent 60%); transform: translateX(-120%); transition: transform 0.6s; pointer-events: none; }
+body.arcane .p-button:not(:disabled):hover::after { transform: translateX(120%); }
+body.arcane .p-button.p-button-secondary, body.arcane .p-button.p-button-outlined { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border-color: var(--a-edge); color: var(--a-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 rgba(0, 0, 0, 0.35); backdrop-filter: blur(10px); }
+body.arcane .p-button.p-button-secondary:not(:disabled):hover, body.arcane .p-button.p-button-outlined:not(:disabled):hover { background: var(--a-glass-hi); border-color: color-mix(in srgb, var(--a-gold) 45%, var(--a-edge)); color: var(--a-ink); }
+body.arcane .p-button.p-button-danger { background: linear-gradient(180deg, #ff9b8c, #e0554b 50%, #a52a22); border-color: #ffad9f; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #5e1510; }
+body.arcane .p-button.p-button-danger:not(:disabled):hover { background: linear-gradient(180deg, #ffada0, #ea6357 50%, #b3332a); color: #fff; }
+body.arcane .p-button.p-button-text, body.arcane .p-button.p-button-link { background: transparent; border-color: transparent; box-shadow: none; color: var(--a-ink-2); }
+body.arcane .p-button.p-button-text:not(:disabled):hover { background: var(--a-glass); color: var(--a-ink); }
+body.arcane .p-button.p-button-text.p-button-danger { color: var(--a-ruby); }
+body.arcane .p-button:disabled { filter: grayscale(0.8) brightness(0.8); opacity: 0.6; box-shadow: none; }
+
+/* ---------- tabs (SelectButton): a glass rail with a lit gold plate on the chosen one ---------- */
+body.arcane .p-selectbutton { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border: 1px solid var(--a-edge); border-radius: 999px; padding: 4px; gap: 4px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+body.arcane .p-togglebutton { border: 0 !important; background: transparent; border-radius: 999px !important; color: var(--a-mist); font-weight: 700; }
+body.arcane .p-togglebutton::before { display: none; }
+body.arcane .p-togglebutton:hover { color: var(--a-ink); background: color-mix(in srgb, var(--a-ink) 6%, transparent); }
+body.arcane .p-togglebutton.p-togglebutton-checked { color: var(--a-ink); background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold) 32%, transparent), color-mix(in srgb, var(--a-gold) 12%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px color-mix(in srgb, var(--a-gold) 55%, transparent), 0 0 18px -8px var(--a-gold); }
+body.arcane .p-togglebutton-checked .p-togglebutton-content { background: transparent; box-shadow: none; color: inherit; }
+@media (max-width: 760px) { body.arcane .p-selectbutton { border-radius: 18px; } }
+
+/* ---------- notices, windows, hints, fields and switches ---------- */
+body.arcane .p-toast-message { background: var(--a-glass-solid); border: 1px solid var(--a-edge); border-radius: 16px; box-shadow: inset 3px 0 0 var(--a-aether), var(--a-shadow); color: var(--a-ink); }
+body.arcane .p-toast-message-success { box-shadow: inset 3px 0 0 var(--a-leaf), var(--a-shadow); }
+body.arcane .p-toast-message-warn { box-shadow: inset 3px 0 0 var(--a-warn), var(--a-shadow); }
+body.arcane .p-toast-message-error { box-shadow: inset 3px 0 0 var(--a-ruby), var(--a-shadow); }
+body.arcane .p-dialog { background: var(--a-glass-solid); border: 1px solid color-mix(in srgb, var(--a-gold) 30%, var(--a-edge)); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 50px -24px var(--a-gold), var(--a-shadow); color: var(--a-ink); }
+body.arcane .p-dialog-header, body.arcane .p-dialog-content, body.arcane .p-dialog-footer { background: transparent; color: var(--a-ink); }
+body.arcane .p-dialog-title { font-family: var(--a-display); font-weight: 400; letter-spacing: 0.04em; }
+body.arcane .p-dialog-mask { background: rgba(5, 4, 11, 0.6); backdrop-filter: blur(4px); }
+body.arcane .p-tooltip-text { background: var(--a-glass-solid); border: 1px solid var(--a-edge); border-radius: 12px; color: var(--a-ink-2); box-shadow: var(--a-shadow); }
+body.arcane .p-tooltip-arrow { display: none; }
+body.arcane .p-inputtext, body.arcane .p-select, body.arcane .p-inputnumber-input, body.arcane .p-textarea { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border-color: var(--a-edge); border-radius: 12px; color: var(--a-ink); }
+body.arcane .p-select-overlay, body.arcane .p-popover, body.arcane .p-menu { background: var(--a-glass-solid); border: 1px solid var(--a-edge); border-radius: 14px; color: var(--a-ink); box-shadow: var(--a-shadow); }
+body.arcane .p-popover::before, body.arcane .p-popover::after { display: none; }
+body.arcane .p-toggleswitch-slider { background: var(--a-track); border: 1px solid var(--a-edge); }
+body.arcane .p-toggleswitch-checked .p-toggleswitch-slider { background: color-mix(in srgb, var(--a-gold) 45%, var(--a-track)); border-color: color-mix(in srgb, var(--a-gold) 60%, transparent); }
+body.arcane .p-toggleswitch-handle { background: radial-gradient(circle at 40% 30%, #fff, #c9c3dc 60%, #7a7592); }
+body.arcane .p-toggleswitch-checked .p-toggleswitch-handle { background: radial-gradient(circle at 40% 30%, #fff, #ffe3a3 40%, #f0c46a 70%, #a06f1f); box-shadow: 0 0 6px #f0c46a; }
+body.arcane .p-drawer { background: var(--a-glass-solid); border-color: var(--a-edge); }
+
+/* ---------- effects ---------- */
+body.arcane.fx-reduced .brand-name, body.arcane.fx-reduced .a-sky i { animation: none; }
+body.arcane.fx-minimal .a-sky i { display: none; }
+body.arcane.fx-minimal .panel, body.arcane.fx-minimal .card, body.arcane.fx-minimal .banner, body.arcane.fx-minimal .sidebar, body.arcane.fx-minimal .chip, body.arcane.fx-minimal .hero-chip,
+body.arcane.fx-minimal .p-selectbutton, body.arcane.fx-minimal .group-head, body.arcane.fx-minimal .guild, body.arcane.fx-minimal .member, body.arcane.fx-minimal .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.arcane.fx-minimal .panel, body.arcane.fx-minimal .card, body.arcane.fx-minimal .banner { background: var(--a-glass-solid); }
+body.arcane.fx-minimal *, body.arcane.fx-minimal *::before, body.arcane.fx-minimal *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+
+/* ---------- tabs (Tabs): the same glass rail, a gold underline that glows ---------- */
+body.arcane .p-tablist-tab-list { background: transparent; border-color: var(--a-edge); }
+body.arcane .p-tab { background: transparent; color: var(--a-mist); border-color: transparent; font-weight: 700; }
+body.arcane .p-tab:not(.p-tab-active):hover { color: var(--a-ink); background: color-mix(in srgb, var(--a-ink) 5%, transparent); }
+body.arcane .p-tab-active { color: var(--a-gold-hi); }
+body.arcane .p-tablist-active-bar { background: linear-gradient(90deg, transparent, var(--a-gold), transparent); height: 2px; box-shadow: 0 0 10px var(--a-gold); }
+body.arcane .p-tabpanels { background: transparent; }

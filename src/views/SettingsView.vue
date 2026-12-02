@@ -13,6 +13,7 @@ import { LOCALES } from '../i18n/index.js'
 import GameIcon from '../components/GameIcon.vue'
 import LanguageSelect from '../components/LanguageSelect.vue'
 import ThemeSelect from '../components/ThemeSelect.vue'
+import FxSelect from '../components/FxSelect.vue'
 import UpdateLog from '../components/UpdateLog.vue'
 import AudioSettings from '../components/AudioSettings.vue'
 import CueSettings from '../components/CueSettings.vue'
@@ -102,6 +103,7 @@ const photoFailed = ref(false)
         <div class="panel pad">
           <h3 class="panel-title"><GameIcon name="sun" /> {{ $t('settings.groups.look') }}</h3>
           <div class="pref"><span class="grow">{{ $t('settings.theme') }}</span><ThemeSelect /></div>
+          <div class="pref"><span class="grow">{{ $t('settings.fx') }}<span class="hint">{{ $t('settings.fxHint') }}</span></span><FxSelect /></div>
           <label class="pref" for="pref-numbers"><span class="grow">{{ $t('settings.compactNumbers') }}<span class="hint">{{ $t('settings.compactNumbersHint') }}</span></span><ToggleSwitch v-model="st.compactNumbers" inputId="pref-numbers" /></label>
         </div>
         <div class="panel pad">

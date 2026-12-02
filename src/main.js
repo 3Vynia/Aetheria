@@ -6,9 +6,10 @@ import Tooltip from './directives/tooltip.js'
 import 'primeicons/primeicons.css'
 import './styles/main.css'
 import './styles/arcane.css'
+import './styles/arcane-shell.css'
 import App from './App.vue'
 import router, { initialRoute } from './router.js'
-import { AetheriaPreset, applyTheme } from './theme.js'
+import { AetheriaPreset, applyTheme, applyLook } from './theme.js'
 import { i18n, setLocale, detectLocale } from './i18n/index.js'
 import { G } from './game/engine.js'
 import { installErrorLog, recordError, isChunkError } from './game/feedback.js'
@@ -50,6 +51,7 @@ try {
 
 async function boot() {
   applyTheme()
+  applyLook()
 
   // Embedded in another page (itch.io): the host iframe may not scroll, so the game scrolls its own panels
   try { if (window.self !== window.top) document.documentElement.classList.add('embedded') } catch { document.documentElement.classList.add('embedded') }

@@ -1,4 +1,4 @@
-export default {
+export default { moments: { mastered: "¡Maestría!", masteredText: "{skill} ha llegado al nivel 99.", leader: "¡Líder del gremio!", leaderText: "El puesto de {guild} es tuyo.", beast: "¡Bestia abatida!", tap: "Toca para continuar" },
   app: { tagline: 'Reinos Idle' },
 
   common: {
@@ -1473,7 +1473,7 @@ export default {
     },
   },
 
-  settings: { translations: 'Traducciones', translationsThanks: 'Traducido por jugadores de Aetheria. ¡Gracias!',
+  settings: { fxLevels: { full: "Completos", reduced: "Reducidos", minimal: "Mínimos" }, fxHint: "Reducidos para lo que se mueve todo el rato; mínimos quita también el desenfoque del cristal, lo más ligero para equipos lentos.", fx: "Efectos visuales", translations: 'Traducciones', translationsThanks: 'Traducido por jugadores de Aetheria. ¡Gracias!',
     sectionsLabel: "Secciones de ajustes",
     offlineSummary: "Resumen al volver",
     offlineSummaryHint: "Al volver, muestra lo que hizo tu héroe mientras no estabas.",
