@@ -12,7 +12,7 @@ function sourceDeps(dir = 'src', found = new Set()) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const path = `${dir}/${e.name}`
     if (e.isDirectory()) sourceDeps(path, found)
-    else if (/\.(js|vue)$/.test(e.name)) for (const [, dep] of readFileSync(path, 'utf8').matchAll(/from '((?:@[\w-]+\/)?[a-z][\w-]*(?:\/[\w-]+)*)'/g)) found.add(dep)
+    else if (/\.(js|ts|vue)$/.test(e.name)) for (const [, dep] of readFileSync(path, 'utf8').matchAll(/from '((?:@[\w-]+\/)?[a-z][\w-]*(?:\/[\w-]+)*)'/g)) found.add(dep)
   }
   return [...found]
 }

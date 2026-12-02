@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, arcane-redesign]
   pull_request:
     branches: [main]
 
@@ -22,6 +22,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Check types
+        run: npm run typecheck
 
       - name: Check translations
         run: npm run check:i18n

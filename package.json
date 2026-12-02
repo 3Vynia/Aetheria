@@ -16,7 +16,8 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "i18n:progress": "node scripts/i18n-progress.mjs",
     "balance": "node scripts/balance-report.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@noble/ciphers": "2.4.0",
@@ -38,8 +39,10 @@
     "fake-indexeddb": "^6.2.8",
     "globals": "^17.13.0",
     "svgo": "^4.1.0",
+    "typescript": "^5.9.3",
     "vite": "^8.3.2",
     "vite-plugin-singlefile": "^2.3.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "vue-tsc": "^3.1.5"
   }
 }
