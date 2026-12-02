@@ -181,3 +181,4 @@ body.arcane .p-button.p-button-outlined.p-button-success, body.arcane .p-button.
 body.arcane .p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success) { color: var(--a-gold-hi); border-color: color-mix(in srgb, var(--a-gold) 50%, transparent); }
 body.arcane .p-button.p-button-text:not(.p-button-danger):not(.p-button-success):not(.p-button-secondary) { color: var(--a-gold-hi); }
 body.arcane .p-button.p-button-rounded { border-radius: 999px; }
+body.arcane .p-toast-message-secondary { border-color: color-mix(in srgb, var(--a-gold) 45%, var(--a-edge)); box-shadow: inset 3px 0 0 var(--a-gold), 0 0 26px -10px var(--a-gold), var(--a-shadow); }
