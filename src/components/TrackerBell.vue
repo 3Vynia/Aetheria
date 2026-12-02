@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import Popover from 'primevue/popover'
+import Popover from '../ui/arcane/compat/Popover.vue'
 import { state } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
 import { SKILLS } from '../game/data/skills.js'

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'
-import Slider from 'primevue/slider'
+import Slider from '../ui/arcane/compat/Slider.vue'
 import { G, state } from '../game/engine.js'
 import { CUES, CUE_CATS, PACKS } from '../game/data/audio.js'
 import { cueSettings, setCue, previewCue, previewPack, requestNotify } from '../game/sound.js'

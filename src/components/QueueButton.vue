@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
-import Popover from 'primevue/popover'
-import InputNumber from 'primevue/inputnumber'
+import Popover from '../ui/arcane/compat/Popover.vue'
+import InputNumber from '../ui/arcane/compat/InputNumber.vue'
 import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import Popover from 'primevue/popover'
+import Popover from '../ui/arcane/compat/Popover.vue'
 import { G, state } from '../game/engine.js'
 import { walletLines } from '../game/data/wallet.js'
 import { fmt } from '../game/format.js'

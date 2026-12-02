@@ -73,7 +73,11 @@ function hide() {
 
 function bind(el) {
   const t = target(el)
-  el.$_tipOn = () => show(el)
+  el.$_tipOn = e => {
+    // Focus from a click is not a reason to show the hint again over what the click opened: only keyboard focus is
+    if (e?.type === 'focus' && !target(el).matches?.(':focus-visible')) return
+    show(el)
+  }
   el.$_tipOff = () => { if (owner === el) hide() }
   t.addEventListener('mouseenter', el.$_tipOn)
   t.addEventListener('focus', el.$_tipOn)

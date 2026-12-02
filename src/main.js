@@ -1,5 +1,4 @@
 import { createApp } from 'vue'
-import PrimeVue from 'primevue/config'
 import Tooltip from './directives/tooltip.js'
 import 'primeicons/primeicons.css'
 import './styles/main.css'
@@ -8,7 +7,7 @@ import './styles/arcane-shell.css'
 import './styles/arcane-widgets.css'
 import App from './App.vue'
 import router, { initialRoute } from './router.js'
-import { AetheriaPreset, applyTheme, applyLook } from './theme.js'
+import { applyTheme, applyLook } from './theme.js'
 import { i18n, setLocale, detectLocale } from './i18n/index.js'
 import { G } from './game/engine.js'
 import { installErrorLog, recordError, isChunkError } from './game/feedback.js'
@@ -57,7 +56,6 @@ async function boot() {
   await setLocale(detectLocale())
 
   const app = createApp(App)
-    .use(PrimeVue, { theme: { preset: AetheriaPreset, options: { darkModeSelector: '.app-dark', cssLayer: false } }, ripple: true })
     .use(i18n)
     .use(router)
     .directive('tooltip', Tooltip)

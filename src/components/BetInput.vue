@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import InputNumber from 'primevue/inputnumber'
+import InputNumber from '../ui/arcane/compat/InputNumber.vue'
 import { G, state } from '../game/engine.js'
 import { fmt } from '../game/format.js'
 
