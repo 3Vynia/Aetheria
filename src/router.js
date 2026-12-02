@@ -30,6 +30,8 @@ const routes = [
   { path: '/home', name: 'home', component: () => import('./views/HousingView.vue'), meta: { titleKey: 'nav.home' } },
   { path: '/church', name: 'church', component: () => import('./views/ChurchView.vue'), meta: { titleKey: 'nav.church' } },
   { path: '/shop', name: 'shop', component: () => import('./views/ShopView.vue'), meta: { titleKey: 'nav.shop' } },
+  // The redesign's catalogue of pieces (redesign branch only)
+  { path: '/arcane', name: 'arcane', component: () => import('./views/ArcaneCatalog.vue'), meta: { titleKey: 'nav.settings' } },
   { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue'), meta: { titleKey: 'nav.settings' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

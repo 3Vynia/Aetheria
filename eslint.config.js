@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import vue from 'eslint-plugin-vue'
 import globals from 'globals'
+import tseslint from 'typescript-eslint'
 
 // Rules that catch mistakes, not style: formatting is left to the code as it is
 export default [
@@ -18,4 +19,12 @@ export default [
   },
   { files: ['scripts/**', '*.config.js', 'public/sw.js'], languageOptions: { globals: { ...globals.node, ...globals.serviceworker } } },
   { files: ['tests/**'], languageOptions: { globals: { ...globals.node } } },
+  // TypeScript: .ts files, and components written with <script lang="ts">
+  { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
+  { files: ['**/*.vue'], languageOptions: { parserOptions: { parser: { ts: tseslint.parser } } } },
+  {
+    files: ['**/*.ts', '**/*.vue'],
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: { 'no-unused-vars': 'off', '@typescript-eslint/no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }] },
+  },
 ]

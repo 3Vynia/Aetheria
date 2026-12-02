@@ -1,0 +1,103 @@
+/* =========================================================
+   ARCANE — the new look of Aetheria: frosted aether glass over a night (or dawn) sky, forged gold,
+   hexagon slots and small game details (filigree corners, glints, pressable buttons).
+   Everything is scoped to .arcane, so the old screens are untouched until each one moves over.
+   Dark by default; [data-theme="light"] gives the dawn version.
+   ========================================================= */
+.arcane {
+  --a-sky: #07060e;
+  --a-sky-2: #0e0c1a;
+  --a-glass: rgba(255, 255, 255, 0.055);
+  --a-glass-hi: rgba(255, 255, 255, 0.09);
+  --a-glass-solid: #151324;
+  --a-edge: rgba(255, 255, 255, 0.12);
+  --a-edge-hi: rgba(240, 196, 106, 0.45);
+  --a-ink: #f1ecfb;
+  --a-ink-2: #cfc8e0;
+  --a-mist: #a39cba;
+  --a-faint: #7d7795;
+  --a-gold: #f0c46a;
+  --a-gold-hi: #ffe3a3;
+  --a-gold-lo: #b9822c;
+  --a-on-gold: #2a1a05;
+  --a-aether: #7fdcff;
+  --a-arcane: #a98bff;
+  --a-rose: #ff8fc7;
+  --a-ruby: #e0554b;
+  --a-leaf: #6fe0a0;
+  --a-warn: #ffb35c;
+  --a-hp: #e5485e;
+  --a-xp: #7fdcff;
+  --a-r-common: #b6bfd2;
+  --a-r-uncommon: #6fe0a0;
+  --a-r-rare: #5b9dff;
+  --a-r-epic: #b38cff;
+  --a-r-legendary: #f0c46a;
+  --a-r-mythic: #ff6fb1;
+  --a-track: rgba(0, 0, 0, 0.42);
+  --a-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.95);
+  --a-blur: 22px;
+  --a-radius: 20px;
+  --a-radius-sm: 12px;
+  --a-display: 'Marcellus SC', 'Cinzel', Georgia, serif;
+  --a-font: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  color: var(--a-ink);
+  font-family: var(--a-font);
+}
+:root[data-theme="light"] .arcane {
+  --a-sky: #efe9f7;
+  --a-sky-2: #f8f2e6;
+  --a-glass: rgba(255, 255, 255, 0.55);
+  --a-glass-hi: rgba(255, 255, 255, 0.75);
+  --a-glass-solid: #fbf8ff;
+  --a-edge: rgba(60, 40, 110, 0.14);
+  --a-edge-hi: rgba(168, 116, 28, 0.55);
+  --a-ink: #241c3a;
+  --a-ink-2: #3d3358;
+  --a-mist: #625a7d;
+  --a-faint: #827a9c;
+  --a-gold: #b07a1a;
+  --a-gold-hi: #8a5c0c;
+  --a-gold-lo: #6f4b1e;
+  --a-on-gold: #fffaf0;
+  --a-aether: #1f86b8;
+  --a-arcane: #6b48d6;
+  --a-rose: #c23c82;
+  --a-ruby: #c0392b;
+  --a-leaf: #22804a;
+  --a-warn: #b5650f;
+  --a-hp: #c62f45;
+  --a-xp: #1f86b8;
+  --a-r-common: #7d8598;
+  --a-r-uncommon: #22804a;
+  --a-r-rare: #2f6fdf;
+  --a-r-epic: #7a4fe0;
+  --a-r-legendary: #b07a1a;
+  --a-r-mythic: #c23c82;
+  --a-track: rgba(60, 40, 110, 0.12);
+  --a-shadow: 0 22px 50px -30px rgba(60, 40, 110, 0.45);
+}
+
+/* The sky behind the glass: a slow aurora, still when motion is reduced */
+.a-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, var(--a-sky-2), var(--a-sky)); }
+.a-sky i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; animation: a-drift 30s ease-in-out infinite alternate; }
+.a-sky i:nth-child(1) { width: 46vw; height: 46vw; left: 2%; top: -6%; background: radial-gradient(circle, color-mix(in srgb, var(--a-arcane) 70%, transparent), transparent 65%); }
+.a-sky i:nth-child(2) { width: 40vw; height: 40vw; right: 0; top: 18%; background: radial-gradient(circle, color-mix(in srgb, var(--a-aether) 60%, transparent), transparent 65%); animation-delay: -10s; }
+.a-sky i:nth-child(3) { width: 34vw; height: 34vw; left: 36%; bottom: -10%; background: radial-gradient(circle, color-mix(in srgb, var(--a-gold) 40%, transparent), transparent 65%); animation-delay: -18s; }
+:root[data-theme="light"] .a-sky i { opacity: 0.35; }
+@keyframes a-drift { 50% { transform: translate(5vw, -4vh) scale(1.12); } 100% { transform: translate(-4vw, 5vh) scale(0.94); } }
+
+/* Shared bits the components use */
+.a-display { font-family: var(--a-display); letter-spacing: 0.04em; }
+.a-label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--a-mist); font-weight: 700; }
+.a-glass { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass) 55%); backdrop-filter: blur(var(--a-blur)) saturate(1.5); -webkit-backdrop-filter: blur(var(--a-blur)) saturate(1.5);
+  border: 1px solid var(--a-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--a-shadow); }
+.arcane :focus-visible { outline: 2px solid var(--a-aether); outline-offset: 2px; }
+
+/* Effects: reduced stops what moves all the time, minimal also drops the blur */
+.arcane.fx-reduced .a-sky i, .arcane.fx-reduced .a-glint::after { animation: none; }
+.arcane.fx-minimal .a-sky i { display: none; }
+.arcane.fx-minimal .a-glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--a-glass-solid); }
+.arcane.fx-minimal *, .arcane.fx-minimal *::before, .arcane.fx-minimal *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .arcane *, .arcane *::before, .arcane *::after, .a-sky i { animation: none !important; transition: none !important; } }
