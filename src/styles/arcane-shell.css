@@ -182,3 +182,8 @@ body.arcane .p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-d
 body.arcane .p-button.p-button-text:not(.p-button-danger):not(.p-button-success):not(.p-button-secondary) { color: var(--a-gold-hi); }
 body.arcane .p-button.p-button-rounded { border-radius: 999px; }
 body.arcane .p-toast-message-secondary { border-color: color-mix(in srgb, var(--a-gold) 45%, var(--a-edge)); box-shadow: inset 3px 0 0 var(--a-gold), 0 0 26px -10px var(--a-gold), var(--a-shadow); }
+
+/* ---------- inventory: the hexagon is the slot, without a box around it ---------- */
+body.arcane .inv-slot { background: transparent; border-color: transparent; box-shadow: none; transition: transform 0.2s, filter 0.2s; }
+body.arcane .inv-slot:hover { background: transparent; transform: translateY(-3px); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+body.arcane .inv-slot.selected { background: transparent; border-color: transparent; box-shadow: none; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--a-gold) 70%, transparent)); }
