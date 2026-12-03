@@ -1,9 +1,14 @@
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createRouter, createMemoryHistory, type RouteRecordRaw } from 'vue-router'
 import { FEATURES } from './game/features.js'
 
 const ROUTE_KEY = 'aetheria-route'
 
-const routes = [
+// Each screen's title in the top bar comes from its titleKey
+declare module 'vue-router' {
+  interface RouteMeta { titleKey?: string }
+}
+
+const routes: RouteRecordRaw[] = [
   { path: '/', name: 'hero', component: () => import('./views/HeroView.vue'), meta: { titleKey: 'nav.hero' } },
   { path: '/inventory', name: 'inventory', component: () => import('./views/InventoryView.vue'), meta: { titleKey: 'nav.inventory' } },
   { path: '/skill/:id', name: 'skill', component: () => import('./views/SkillView.vue') },
@@ -39,7 +44,7 @@ const routes = [
 // In-memory history works the same standalone or embedded in an iframe; the last route is remembered
 const router = createRouter({ history: createMemoryHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 
-export function initialRoute() {
+export function initialRoute(): string {
   try { return localStorage.getItem(ROUTE_KEY) || '/' } catch { return '/' }
 }
 router.afterEach(to => {
