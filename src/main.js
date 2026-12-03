@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import Tooltip from './directives/tooltip.js'
+import Tooltip from './directives/tooltip.ts'
 import 'primeicons/primeicons.css'
 import './styles/main.css'
 import './styles/arcane.css'
