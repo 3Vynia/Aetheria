@@ -38,7 +38,7 @@ const fightTip = () => tip(t(`power.risk.${risk.value}`), t('power.riskHint'), [
 </script>
 
 <template>
-  <div class="card" :data-tut="'monster:' + m.id" :class="{ active: fighting, locked: locked || slayerLocked }" style="--c:#e0554b">
+  <div class="card monster" :data-tut="'monster:' + m.id" :class="{ active: fighting, locked: locked || slayerLocked }" style="--c:#e0554b">
     <div v-if="place" class="place-name"><i class="pi pi-map-marker" /> {{ place }}</div>
     <div class="row">
       <ItemTile :icon="m.icon" :tint="m.echo ? '#7b5cff' : m.boss ? '#c0392b' : '#7a2a32'" size="lg" :tip="false" />
@@ -77,7 +77,9 @@ const fightTip = () => tip(t(`power.risk.${risk.value}`), t('power.riskHint'), [
 </template>
 
 <style scoped>
-.fight { margin-top: 14px; }
+.monster { display: flex; flex-direction: column; }
+.fight { margin-top: auto; }
+.monster > :nth-last-child(2) { margin-bottom: 14px; }
 .place-name { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.04em; color: var(--gold-hi); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 .place-name i { font-size: 12px; color: var(--gold); }
 .drop.rare :deep(.tile) { box-shadow: 0 0 0 1px #b48cff inset, 0 0 12px -2px #8a5cff; }

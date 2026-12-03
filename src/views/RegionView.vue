@@ -92,7 +92,7 @@ const pc = v => Math.round(v * 100)
 
     <!-- Places, one creature in each -->
     <h2 class="section-title">{{ $t('world.places') }}</h2>
-    <div class="grid-cards">
+    <div class="grid-cards fill">
       <MonsterCard v-for="m in area.monsters" :key="m.id" :monster="m" :place="$t(`world.placeNames.${m.id}`)" :locked="!open" :lockText="$t('combat.areaLocked')"
         @fight="G.startCombat('area', m.id)" />
     </div>
@@ -101,19 +101,19 @@ const pc = v => Math.round(v * 100)
     <template v-if="dungeon">
       <h2 class="section-title">{{ $t('world.dungeon') }}</h2>
       <div :data-focus="'dungeon:' + dungeon.id" class="card dungeon" :class="{ active: inDungeon(dungeon.id), locked: dungeonLocked(dungeon) }" style="--c:#e0554b">
-        <div class="row">
+        <div class="row dg-head">
           <ItemTile :icon="dungeon.icon" tint="#7a2a32" size="lg" :tip="false" />
           <div class="grow">
             <div class="card-name">{{ dungeon.name }}</div>
             <div class="card-sub">{{ dungeon.desc }}</div>
           </div>
         </div>
-        <div class="row wrap" style="gap:5px">
+        <div class="row wrap dg-tags" style="gap:5px">
           <span class="tag">{{ $t('combat.recommended', { n: dungeon.recLvl }) }}</span>
           <span class="tag gold">{{ $t('combat.clears', { n: state.dungeonsBy[dungeon.id] || 0 }) }}</span>
           <span v-if="dungeonLocked(dungeon)" class="tag bad"><i class="pi pi-lock" /> {{ $t('combat.questReq', { quest: questName(dungeon.reqQuest) }) }}</span>
         </div>
-        <div class="rooms">
+        <div class="rooms dg-rooms">
           <span v-for="(r, i) in dungeon.rooms" :key="i" class="room" :class="{ cur: inDungeon(dungeon.id) && state.activity.room === i, past: inDungeon(dungeon.id) && state.activity.room > i }"
             v-tooltip.top="$t('combat.roomTip', { n: i + 1, monster: MONSTERS[r].name })"><ItemTile :icon="MONSTERS[r].icon" tint="#5a2a32" size="sm" :tip="false" /></span>
           <i class="pi pi-angle-right faint" />
@@ -121,11 +121,11 @@ const pc = v => Math.round(v * 100)
             <ItemTile :icon="dungeon.boss.icon" tint="#a0202a" size="sm" :tip="false" />
           </span>
         </div>
-        <div class="row wrap" style="gap:5px">
+        <div class="row wrap dg-chest" style="gap:5px">
           <span class="small faint">{{ $t('combat.chest') }}</span>
           <ItemTile v-for="c in dungeon.chest" :key="c.item" :item="c.item" size="xs" :note="chanceNote(c.chance)" />
         </div>
-        <Button :label="inDungeon(dungeon.id) ? $t('combat.retreat') : $t('combat.enter')" :icon="inDungeon(dungeon.id) ? 'pi pi-flag' : 'pi pi-sign-in'" :severity="inDungeon(dungeon.id) ? 'danger' : undefined"
+        <Button class="dg-go" :label="inDungeon(dungeon.id) ? $t('combat.retreat') : $t('combat.enter')" :icon="inDungeon(dungeon.id) ? 'pi pi-flag' : 'pi pi-sign-in'" :severity="inDungeon(dungeon.id) ? 'danger' : undefined"
           :disabled="dungeonLocked(dungeon) && !inDungeon(dungeon.id)" @click="inDungeon(dungeon.id) ? G.stop() : G.startCombat('dungeon', dungeon.id)" />
       </div>
     </template>
@@ -189,7 +189,13 @@ const pc = v => Math.round(v * 100)
 .mark-tag.task { --c: var(--tag-ok); }
 :root[data-theme="light"] .mark-tag.quest { --c: #2f6f9f; }
 :root[data-theme="light"] .mark-tag.guild { --c: #6a3fbf; }
-.dungeon { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+.grid-cards.fill { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+/* The dungeon is a wide banner: who it is on the left, its rooms down to the boss in the middle, the way in on the right */
+.dungeon { display: grid; gap: 10px 28px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 220px; grid-template-areas: 'head rooms go' 'tags chest go'; align-items: center;
+  background: linear-gradient(100deg, rgba(160, 32, 42, 0.16), transparent 55%), var(--panel); }
+.dg-head { grid-area: head; } .dg-tags { grid-area: tags; } .dg-rooms { grid-area: rooms; } .dg-chest { grid-area: chest; } .dg-go { grid-area: go; align-self: center; }
+.dungeon .room :deep(.tile) { transform: scale(1.15); }
+@media (max-width: 1100px) { .dungeon { grid-template-columns: 1fr; grid-template-areas: 'head' 'tags' 'rooms' 'chest' 'go'; } }
 .rooms { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .room { border-radius: 9px; padding: 2px; border: 1px solid transparent; }
 .room.past { opacity: 0.4; }
