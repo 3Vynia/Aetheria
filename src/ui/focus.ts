@@ -5,22 +5,23 @@
    what is wanted (wantedFocus) to clear a filter or open a tab that would hide it.
    ========================================================= */
 import { ref } from 'vue'
+import type { Router, RouteLocationRaw } from 'vue-router'
 
 const GLOW_MS = 2600
 const WAIT_MS = 2500
 // What the last jump asked to show, until it is shown
-export const wantedFocus = ref(null)
+export const wantedFocus = ref<string | null>(null)
 
-const find = key => [...document.querySelectorAll(`[data-focus="${key}"], [data-tut="${key}"]`)].find(el => el.getClientRects().length)
+const find = (key: string): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>(`[data-focus="${key}"], [data-tut="${key}"]`)].find(el => el.getClientRects().length)
 
-export function focusOn(key) {
+export function focusOn(key: string | null | undefined): void {
   if (!key) return
   wantedFocus.value = key
   const start = performance.now()
-  const look = () => {
+  const look = (): void => {
     const el = find(key)
     if (!el) {
-      if (performance.now() - start < WAIT_MS) return setTimeout(look, 80)
+      if (performance.now() - start < WAIT_MS) { setTimeout(look, 80); return }
       wantedFocus.value = null
       return
     }
@@ -38,7 +39,7 @@ export function focusOn(key) {
 }
 
 // Goes to `to` (any router location) and points at `focus` there
-export function goTo(router, go) {
+export function goTo(router: Router, go: { to: RouteLocationRaw, focus?: string } | null | undefined): void {
   if (!go) return
   const done = () => focusOn(go.focus)
   router.push(go.to).then(done, done)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { setTheme, resolvedTheme } from '../theme.js'
+import { setTheme, resolvedTheme } from '../theme.ts'
 import AFrame from '../ui/arcane/AFrame.vue'
 import AButton from '../ui/arcane/AButton.vue'
 import ATabs from '../ui/arcane/ATabs.vue'

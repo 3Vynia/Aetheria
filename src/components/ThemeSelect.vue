@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SelectButton from '../ui/arcane/compat/SelectButton.vue'
-import { THEMES, themePref, setTheme } from '../theme.js'
+import { THEMES, themePref, setTheme } from '../theme.ts'
 
 const { t } = useI18n()
 const ICON = { system: 'pi pi-desktop', dark: 'pi pi-moon', light: 'pi pi-sun' }

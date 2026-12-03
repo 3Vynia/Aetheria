@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { wantedFocus } from '../ui/focus.js'
+import { wantedFocus } from '../ui/focus.ts'
 import Button from '../ui/arcane/compat/Button.vue'
 import { useI18n } from 'vue-i18n'
 import { G, state } from '../game/engine.js'

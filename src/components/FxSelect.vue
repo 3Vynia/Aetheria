@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SelectButton from '../ui/arcane/compat/SelectButton.vue'
-import { FX_LEVELS, fxPref, setFx } from '../theme.js'
+import { FX_LEVELS, fxPref, setFx } from '../theme.ts'
 
 /* How much the arcane look moves and blurs on this device */
 const { t } = useI18n()

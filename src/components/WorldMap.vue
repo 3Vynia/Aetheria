@@ -8,7 +8,7 @@ import { QUESTS } from '../game/data/progression.js'
 import { REGIONS, LANDMARKS, MAP_W, MAP_H, regionOfActivity, regionPath, regionDungeon, regionBosses } from '../game/data/world.js'
 import { regionMarks, regionProgress, MARK_ICONS, MARK_ORDER } from '../ui/worldMarks.js'
 import { throttled } from '../ui/throttled.js'
-import { focusOn } from '../ui/focus.js'
+import { focusOn } from '../ui/focus.ts'
 import GameIcon from './GameIcon.vue'
 import ItemTile from './ItemTile.vue'
 

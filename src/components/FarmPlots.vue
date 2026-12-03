@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { wantedFocus } from '../ui/focus.js'
+import { wantedFocus } from '../ui/focus.ts'
 import { useI18n } from 'vue-i18n'
 import Button from '../ui/arcane/compat/Button.vue'
 import ToggleSwitch from '../ui/arcane/compat/ToggleSwitch.vue'

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { wantedFocus } from '../ui/focus.js'
+import { wantedFocus } from '../ui/focus.ts'
 import { useI18n } from 'vue-i18n'
 import InputNumber from '../ui/arcane/compat/InputNumber.vue'
 import InputText from '../ui/arcane/compat/InputText.vue'
