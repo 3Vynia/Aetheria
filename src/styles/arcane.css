@@ -81,12 +81,13 @@
 /* The sky behind the glass: a slow aurora, still when motion is reduced */
 .a-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   background: radial-gradient(120% 80% at 50% 0%, var(--a-sky-2), var(--a-sky)); }
-.a-sky i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; animation: a-drift 30s ease-in-out infinite alternate; }
+/* The glows of the sky stand still and need no blur filter: their gradients are soft already. A sky that moves behind frosted glass
+   makes the browser blur every panel again on every frame, which slows weaker machines to a crawl */
+.a-sky i { position: absolute; border-radius: 50%; opacity: 0.55; }
 .a-sky i:nth-child(1) { width: 46vw; height: 46vw; left: 2%; top: -6%; background: radial-gradient(circle, color-mix(in srgb, var(--a-arcane) 70%, transparent), transparent 65%); }
-.a-sky i:nth-child(2) { width: 40vw; height: 40vw; right: 0; top: 18%; background: radial-gradient(circle, color-mix(in srgb, var(--a-aether) 60%, transparent), transparent 65%); animation-delay: -10s; }
-.a-sky i:nth-child(3) { width: 34vw; height: 34vw; left: 36%; bottom: -10%; background: radial-gradient(circle, color-mix(in srgb, var(--a-gold) 40%, transparent), transparent 65%); animation-delay: -18s; }
+.a-sky i:nth-child(2) { width: 40vw; height: 40vw; right: 0; top: 18%; background: radial-gradient(circle, color-mix(in srgb, var(--a-aether) 60%, transparent), transparent 65%); }
+.a-sky i:nth-child(3) { width: 34vw; height: 34vw; left: 36%; bottom: -10%; background: radial-gradient(circle, color-mix(in srgb, var(--a-gold) 40%, transparent), transparent 65%); }
 :root[data-theme="light"] .a-sky i { opacity: 0.35; }
-@keyframes a-drift { 50% { transform: translate(5vw, -4vh) scale(1.12); } 100% { transform: translate(-4vw, 5vh) scale(0.94); } }
 
 /* Shared bits the components use */
 .a-display { font-family: var(--a-display); letter-spacing: 0.04em; }

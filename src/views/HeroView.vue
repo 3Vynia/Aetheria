@@ -312,4 +312,7 @@ const side = ref('record')
 }
 @media (max-width: 560px) { .gear-txt b { font-size: 12.5px; } .gear { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .halo { animation: none; } }
+/* The effects setting: fewer effects stop the halo, the lightest drops the frosted glass too */
+:global(body.fx-reduced) .halo, :global(body.fx-minimal) .halo { animation: none; }
+:global(body.fx-minimal) .stage { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--a-glass-solid, var(--panel-solid)); }
 </style>

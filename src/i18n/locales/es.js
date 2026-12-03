@@ -1473,7 +1473,7 @@ export default { guide: { whatNow: "¿Qué hago ahora?", nextStep: "Siguiente pa
     },
   },
 
-  settings: { fxLevels: { full: "Completos", reduced: "Reducidos", minimal: "Mínimos" }, fxHint: "Reducidos para lo que se mueve todo el rato; mínimos quita también el desenfoque del cristal, lo más ligero para equipos lentos.", fx: "Efectos visuales", translations: 'Traducciones', translationsThanks: 'Traducido por jugadores de Aetheria. ¡Gracias!',
+  settings: { fxAuto: "El juego iba lento en este equipo, así que bajé los efectos visuales. Puedes subirlos de nuevo en Ajustes.", fxLevels: { full: "Completos", reduced: "Reducidos", minimal: "Mínimos" }, fxHint: "Reducidos para lo que se mueve todo el rato; mínimos quita también el desenfoque del cristal, lo más ligero para equipos lentos.", fx: "Efectos visuales", translations: 'Traducciones', translationsThanks: 'Traducido por jugadores de Aetheria. ¡Gracias!',
     sectionsLabel: "Secciones de ajustes",
     offlineSummary: "Resumen al volver",
     offlineSummaryHint: "Al volver, muestra lo que hizo tu héroe mientras no estabas.",

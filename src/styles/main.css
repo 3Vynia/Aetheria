@@ -318,7 +318,7 @@ button.card:hover:not(.locked), .card.clickable:hover:not(.locked) { transform: 
 /* PrimeVue: ajustes finos */
 .p-button { font-family: var(--font); font-weight: 700; }
 .p-dialog .p-dialog-title { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em; font-size: 1.35rem; }
-.p-tablist-tab-list, .p-tablist-content, .p-tabpanels { background: transparent !important; }
+.p-tablist-tab-list, .p-tabpanels { background: transparent !important; }
 .p-tab { font-family: var(--font); font-weight: 700; }
 /* Tabs at the top of a screen (a SelectButton): equal columns on one row; on phones the icon sits above a centred label */
 .page-tabs { display: grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; max-width: 100%; margin-bottom: 16px; }
@@ -440,10 +440,6 @@ body.cue-flash::after { content: ''; position: fixed; inset: 0; pointer-events: 
   background: var(--panel-solid); color: var(--ink); border: 1px solid var(--line-hi); border-radius: 10px;
   padding: 7px 10px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.55);
 }
-.p-tooltip.p-tooltip-top .p-tooltip-arrow { border-top-color: var(--line-hi); }
-.p-tooltip.p-tooltip-bottom .p-tooltip-arrow { border-bottom-color: var(--line-hi); }
-.p-tooltip.p-tooltip-left .p-tooltip-arrow { border-left-color: var(--line-hi); }
-.p-tooltip.p-tooltip-right .p-tooltip-arrow { border-right-color: var(--line-hi); }
 .p-tooltip.rich-tip { max-width: 290px; }
 .p-tooltip.rich-tip .p-tooltip-text { padding: 10px 12px; }
 .rich-tip .tt-title { font-family: var(--font-display); font-size: 14.5px; line-height: 1.2; color: var(--gold-hi); }

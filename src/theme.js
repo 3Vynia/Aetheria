@@ -37,8 +37,13 @@ media?.addEventListener?.('change', () => { if (themePref.value === 'system') ap
 const FX_KEY = 'aetheria-fx'
 export const FX_LEVELS = ['full', 'reduced', 'minimal']
 const lowEnd = () => (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || (navigator.hardwareConcurrency || 8) <= 4
+// Set when the game itself lowered the effects on a device that could not keep up (see watchFx)
+const FX_AUTO_KEY = 'aetheria-fx-auto'
+const chosenFx = () => { try { const v = localStorage.getItem(FX_KEY); return FX_LEVELS.includes(v) ? v : null } catch { return null } }
 function storedFx() {
-  try { const v = localStorage.getItem(FX_KEY); if (FX_LEVELS.includes(v)) return v } catch { /* storage unavailable */ }
+  const v = chosenFx()
+  if (v) return v
+  try { if (localStorage.getItem(FX_AUTO_KEY) === 'minimal') return 'minimal' } catch { /* storage unavailable */ }
   return lowEnd() ? 'reduced' : 'full'
 }
 export const fxPref = ref(storedFx())
@@ -52,4 +57,31 @@ export function setFx(v) {
   fxPref.value = v
   try { localStorage.setItem(FX_KEY, v) } catch { /* storage unavailable */ }
   applyLook()
+}
+
+/* Frosted glass is cheap with a graphics card and very costly without one (common on Linux, and in browsers drawing
+   in software). Until the player picks a level, the game counts its frames for a few seconds after it starts:
+   when it cannot hold FX_MIN_FPS, the effects drop to minimal, the device is remembered and onLowered is called */
+const FX_MIN_FPS = 40
+export function watchFx(onLowered) {
+  if (chosenFx() || fxPref.value === 'minimal' || typeof requestAnimationFrame !== 'function') return
+  setTimeout(() => {
+    if (document.hidden) return
+    let frames = 0, away = false
+    const leave = () => { away = true }
+    document.addEventListener('visibilitychange', leave, { once: true })
+    const t0 = performance.now()
+    const count = now => {
+      frames++
+      if (now - t0 < 3000) return requestAnimationFrame(count)
+      document.removeEventListener('visibilitychange', leave)
+      const fps = frames / ((now - t0) / 1000)
+      if (away || fps >= FX_MIN_FPS || chosenFx() || document.hidden) return
+      fxPref.value = 'minimal'
+      try { localStorage.setItem(FX_AUTO_KEY, 'minimal') } catch { /* storage unavailable */ }
+      applyLook()
+      onLowered?.()
+    }
+    requestAnimationFrame(count)
+  }, 4000)
 }

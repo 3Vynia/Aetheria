@@ -143,7 +143,6 @@ body.arcane .p-dialog-header, body.arcane .p-dialog-content, body.arcane .p-dial
 body.arcane .p-dialog-title { font-family: var(--a-display); font-weight: 400; letter-spacing: 0.04em; }
 body.arcane .p-dialog-mask { background: rgba(5, 4, 11, 0.6); backdrop-filter: blur(4px); }
 body.arcane .p-tooltip-text { background: var(--a-glass-solid); border: 1px solid var(--a-edge); border-radius: 12px; color: var(--a-ink-2); box-shadow: var(--a-shadow); }
-body.arcane .p-tooltip-arrow { display: none; }
 body.arcane .p-inputtext, body.arcane .p-select, body.arcane .p-inputnumber-input, body.arcane .p-textarea { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border-color: var(--a-edge); border-radius: 12px; color: var(--a-ink); }
 body.arcane .p-select-overlay, body.arcane .p-popover, body.arcane .p-menu { background: var(--a-glass-solid); border: 1px solid var(--a-edge); border-radius: 14px; color: var(--a-ink); box-shadow: var(--a-shadow); }
 body.arcane .p-popover::before, body.arcane .p-popover::after { display: none; }

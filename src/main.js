@@ -7,7 +7,7 @@ import './styles/arcane-shell.css'
 import './styles/arcane-widgets.css'
 import App from './App.vue'
 import router, { initialRoute } from './router.js'
-import { applyTheme, applyLook } from './theme.js'
+import { applyTheme, applyLook, watchFx } from './theme.js'
 import { i18n, setLocale, detectLocale } from './i18n/index.js'
 import { G } from './game/engine.js'
 import { installErrorLog, recordError, isChunkError } from './game/feedback.js'
@@ -67,6 +67,7 @@ async function boot() {
   router.replace(initialRoute()).catch(() => router.replace('/'))
   app.mount('#app')
   installSideScroll()
+  watchFx(() => G.toast('sparkles', 'settings.fxAuto', {}, 'info'))
   // An error while setting up the app leaves nothing on screen
   if (!document.getElementById('app')?.children.length) throw new Error('The app rendered nothing')
 }
