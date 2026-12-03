@@ -259,7 +259,7 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
             <Button :label="$t('tavern.rerollGold', { n: fmt(G.rerollCost()) })" icon="pi pi-refresh" size="small" severity="secondary" :disabled="state.gold < G.rerollCost()" @click="G.rerollBoard()" />
             <Button :label="$t('tavern.rerollToken')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="t.tokens < 1" @click="G.rerollBoard(true)" />
           </div>
-          <div class="grid-cards">
+          <div class="grid-cards board">
             <div v-for="(c, i) in t.board" :key="i + c.name" class="card cand" :style="{ '--c': RARITIES[c.rarity].color }">
               <div class="row">
                 <ItemTile :icon="c.avatar" :tint="RARITIES[c.rarity].color" size="md" :tip="false" />
@@ -432,6 +432,7 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
 :root[data-theme="light"] .sum.stuck b, :root[data-theme="light"] .sum.injured b { color: var(--danger); }
 :root[data-theme="light"] .sum.away b { color: #2f7a70; }
 .growth { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--tint-1); border: 1px solid var(--line); }
+.grid-cards.board { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
 .tables { display: grid; grid-template-columns: 4fr 4fr 2fr; gap: 14px; margin-bottom: 16px; }
 .table-group { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .group-name { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-hi); padding-inline-start: 2px; }

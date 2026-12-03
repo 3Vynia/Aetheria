@@ -181,3 +181,8 @@
 .p-step-active .p-step-header, .p-step-done .p-step-header { color: var(--a-ink, #fff); }
 .p-step-active .p-step-number, .p-step-done .p-step-number { color: #2a1a05; background: linear-gradient(180deg, #ffe7a8, #f0c46a 50%, #b9822c); }
 .p-step-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The counter of notices waiting behind the ones on screen */
+.a-toast-more { align-self: flex-end; margin-top: 2px; padding: 3px 12px; border-radius: 99px; font: 800 12px var(--font, inherit); cursor: pointer; pointer-events: auto;
+  color: var(--a-gold-hi, #f0c46a); background: var(--a-glass-solid, rgba(20, 16, 36, 0.92)); border: 1px solid color-mix(in srgb, var(--a-gold, #e2b65a) 45%, transparent); }
+.a-toast-more:hover { background: color-mix(in srgb, var(--a-gold, #e2b65a) 18%, var(--a-glass-solid, #1a1428)); }

@@ -125,9 +125,11 @@ function ascend() {
           <Button :label="$t('ascension.ascendNow')" icon="pi pi-replay" severity="danger" @click="ascend" />
         </template>
         <template v-else>
-          <p class="muted" style="margin-top:0">{{ $t('ascension.locked', { n: ASCEND_MIN_TOTAL }) }}</p>
-          <div class="bar thick"><i :style="{ width: Math.min(1, G.totalLevel() / ASCEND_MIN_TOTAL) * 100 + '%' }" /></div>
-          <div class="small muted tnum" style="margin-top:6px">{{ G.totalLevel() }} / {{ ASCEND_MIN_TOTAL }}</div>
+          <!-- Still closed: a ring that fills with the total level on the way to the first ascension -->
+          <div class="portal" :style="{ '--p': Math.min(1, G.totalLevel() / ASCEND_MIN_TOTAL) }">
+            <div class="ring"><div class="ring-in"><b class="tnum">{{ G.totalLevel() }}</b><span class="tnum">/ {{ ASCEND_MIN_TOTAL }}</span></div></div>
+            <p class="muted">{{ $t('ascension.locked', { n: ASCEND_MIN_TOTAL }) }}</p>
+          </div>
         </template>
       </div>
       <div class="panel pad">
@@ -261,6 +263,12 @@ function ascend() {
 .rec-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .tag.tiny { font-size: 11px; padding: 1px 8px; }
 .tag.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.portal { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 10px 0 4px; }
+.ring { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--violet) calc(var(--p) * 360deg), var(--tint-2) 0); box-shadow: 0 0 40px -12px var(--violet); }
+.ring-in { width: 150px; height: 150px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--panel-solid); border: 1px solid var(--line); }
+.ring-in b { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1; color: var(--gold-hi); }
+.ring-in span { font-size: 13px; color: var(--muted); }
 .memento-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .memento { display: flex; align-items: center; gap: 10px; }
 .memento :deep(.p-select) { min-width: 0; }

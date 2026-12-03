@@ -303,7 +303,7 @@ function leave() {
         <div class="section-title grow" style="margin:0">{{ $t('guilds.table') }} <HelpTip k="screens.guilds" /></div>
         <SelectButton v-model="filter" :options="filters" optionLabel="label" optionValue="value" :allowEmpty="false" size="small" />
       </div>
-      <div v-for="r in table" :key="r.g.id" class="guild" :class="{ open: open === r.g.id, mine: gs.member === r.g.id }" :style="{ '--c': r.g.color }">
+      <div v-for="r in table" :key="r.g.id" class="guild" :class="[{ open: open === r.g.id, mine: gs.member === r.g.id }, r.place <= 3 ? 'top' + r.place : '']" :style="{ '--c': r.g.color }">
         <button class="guild-head" :aria-expanded="open === r.g.id" @click="toggle(r.g.id)">
           <span class="place tnum">{{ r.place }}</span>
           <ItemTile :icon="crest(r.g)" :tint="r.g.color" size="md" :tip="false" />
@@ -386,7 +386,13 @@ function leave() {
 .guild.mine { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
 .guild-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .guild-head:hover { background: var(--tint-1); }
-.place { width: 26px; text-align: center; font-family: var(--font-display); font-size: 18px; color: var(--muted); }
+.place { width: 30px; flex-shrink: 0; text-align: center; font-family: var(--font-display); font-size: 18px; color: var(--muted); }
+/* The podium: the first three guilds wear gold, silver and bronze */
+.guild.top1 { --medal: #f0c46a; } .guild.top2 { --medal: #c9d3e0; } .guild.top3 { --medal: #d08a52; }
+.guild[class*="top"] { background: linear-gradient(90deg, color-mix(in srgb, var(--medal) 14%, transparent), transparent 45%), var(--panel); border-color: color-mix(in srgb, var(--medal) 35%, var(--line)); }
+.guild[class*="top"] .place { width: 30px; height: 33px; display: grid; place-items: center; font: 800 15px var(--font); color: #20160a;
+  background: linear-gradient(160deg, #fff8, transparent 60%), var(--medal); clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--medal) 50%, transparent)); }
+.guild.top1 .guild-name { color: var(--gold-hi); }
 .guild-name { display: block; font-family: var(--font-display); font-size: 16.5px; letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .stars { color: var(--gold); letter-spacing: 0.05em; }
