@@ -91,6 +91,7 @@ body.arcane .nav-item.active::before { background: var(--a-aether); box-shadow: 
 body.arcane .nav-icon { border-radius: 0; border: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); background: color-mix(in srgb, var(--a-ink) 8%, transparent); height: 31px; }
 body.arcane .nav-item.active .nav-icon { background: color-mix(in srgb, var(--a-aether) 22%, transparent); color: var(--a-aether); }
 body.arcane .nav-badge { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(180deg, #ffe7a8, #f0c46a); color: #2a1a05; }
+:root[data-theme="light"] body.arcane .nav-badge { background: linear-gradient(180deg, #ffe7a8, #f0c46a); color: #2a1a05; }
 
 /* ---------- the HUD ---------- */
 body.arcane .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--a-sky) 85%, transparent), transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 0; }
