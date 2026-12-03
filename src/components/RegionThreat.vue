@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { G, state } from '../game/engine.js'
 import { THREAT_EFFECT, CLEANSE, threatLevel, threatShare } from '../game/data/realm.js'
 import { tip } from '../ui/tips.js'
-import { throttled } from '../ui/throttled.js'
+import { throttled } from '../ui/throttled.ts'
 
 // How troubled a region is, and what that does to its fights
 const props = defineProps({ area: { type: String, required: true } })

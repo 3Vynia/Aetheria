@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { effectScope, nextTick } from 'vue'
 import { G, state, newHero } from './helpers.js'
 import { fmt, fmtDec, fmtNum, fmtHour } from '../src/game/format.ts'
-import { throttled } from '../src/ui/throttled.js'
+import { throttled } from '../src/ui/throttled.ts'
 import { setLocale } from '../src/i18n/index.js'
 
 describe('number formatting', () => {

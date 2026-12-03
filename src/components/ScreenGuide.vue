@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { G } from '../game/engine.js'
-import { throttled } from '../ui/throttled.js'
+import { throttled } from '../ui/throttled.ts'
 import GameIcon from './GameIcon.vue'
 
 /* The guide at the top of every screen. On the hero's screen: "what now?", the few things most worth doing

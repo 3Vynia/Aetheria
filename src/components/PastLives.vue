@@ -5,7 +5,7 @@ import { SKILLS } from '../game/data/skills.js'
 import { ITEMS } from '../game/data/items.js'
 import { TRIAL_MAP } from '../game/data/trials.js'
 import { fmt, fmtTime, fmtDate } from '../game/format.ts'
-import { throttled } from '../ui/throttled.js'
+import { throttled } from '../ui/throttled.ts'
 import GameIcon from './GameIcon.vue'
 import ItemTile from './ItemTile.vue'
 

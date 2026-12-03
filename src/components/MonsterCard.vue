@@ -7,7 +7,7 @@ import { MECHS } from '../game/data/fighting.js'
 import GameIcon from './GameIcon.vue'
 import { fmt, fmtDec, pct } from '../game/format.ts'
 import { chanceNote, tip } from '../ui/tips.js'
-import { throttled } from '../ui/throttled.js'
+import { throttled } from '../ui/throttled.ts'
 import { useI18n } from 'vue-i18n'
 import ItemTile from './ItemTile.vue'
 
