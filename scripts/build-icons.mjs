@@ -30,7 +30,7 @@ for (let f = 1; f <= 200; f++) { const ic = towerMonster(f).icon; used.add(ic); 
 
 // 2) Names used in components (name="..." or icon: '...') and any loose string that matches
 const walk = dir => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p] })
-for (const file of walk(join(root, 'src')).filter(f => /\.(vue|js)$/.test(f) && !f.endsWith('icons.json'))) {
+for (const file of walk(join(root, 'src')).filter(f => /\.(vue|js|ts)$/.test(f) && !f.endsWith('icons.json'))) {
   const src = readFileSync(file, 'utf8')
   for (const m of src.matchAll(/['"]([a-z0-9]+(?:-[a-z0-9]+)*)['"]/g)) if (all[m[1]]) used.add(m[1])
   // icon="x", name="x", icon: 'x', toast('x', log('x' (dynamic :icon="..." bindings are skipped)
