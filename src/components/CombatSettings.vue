@@ -12,7 +12,7 @@ import { COMBAT_STYLES, SPELLS, STYLE_TYPES, stancesOf } from '../game/data/comb
 import { PRAYERS, PRAYER_DRAIN } from '../game/data/extras.js'
 import { ITEMS, SLOTS } from '../game/data/items.js'
 import { ABILITY_SKILL, ABILITY_MAP } from '../game/data/fighting.js'
-import { fmt, fmtDec, fmtClock } from '../game/format.js'
+import { fmt, fmtDec, fmtClock } from '../game/format.ts'
 import { tm } from '../i18n/index.js'
 import GameIcon from './GameIcon.vue'
 import ItemTile from './ItemTile.vue'

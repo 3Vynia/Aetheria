@@ -3,7 +3,7 @@ import { ITEMS } from '../game/data/items.js'
 import { AREAS } from '../game/data/combat.js'
 import { UNIQUE_MERCS } from '../game/data/company.js'
 import { cosmeticsForAch } from '../game/data/cosmetics.js'
-import { fmt, fmtDec } from '../game/format.js'
+import { fmt, fmtDec } from '../game/format.ts'
 import { guildName } from '../i18n/names.js'
 import { t, tm } from '../i18n/index.js'
 

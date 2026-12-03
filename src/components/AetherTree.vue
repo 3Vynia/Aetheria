@@ -7,7 +7,7 @@ import { G, state } from '../game/engine.js'
 import { BRANCHES, UPGRADES, TIER_GATE, OATH_GATE, SOCKET_GATE, CROWNS, KEYSTONES, OATHS, GEM_COLORS, GEM_UNIQUES } from '../game/data/aether.js'
 import { SKILLS } from '../game/data/skills.js'
 import { modText } from '../i18n/mods.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import { play } from '../game/sound.js'
 import GameIcon from './GameIcon.vue'
 

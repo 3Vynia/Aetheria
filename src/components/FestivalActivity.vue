@@ -9,7 +9,7 @@ import { monsterLevel } from '../game/data/combat.js'
 import {
   BLOOM_CROP, BLOOM_SCORE, FREE_SEEDS, LOG_VALUE, BONFIRE_LEVELS, BONFIRE_TOKENS, SUNFISH, STAND_REWARD, GIANT, WRAITH, GIFTS, GIFT_POINTS,
 } from '../game/data/festivalActs.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import { play } from '../game/sound.js'
 import GameIcon from './GameIcon.vue'
 import ItemTile from './ItemTile.vue'

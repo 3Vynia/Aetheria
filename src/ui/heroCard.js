@@ -10,7 +10,7 @@ import { ITEMS } from '../game/data/items.js'
 import { ROLES, DIFFICULTIES } from '../game/data/character.js'
 import { MYTHIC_TIERS, MYTHIC_DROPS } from '../game/data/mythics.js'
 import { MYTHIC_IDS } from '../game/mythics.js'
-import { fmt, fmtTime } from '../game/format.js'
+import { fmt, fmtTime } from '../game/format.ts'
 import { oneIn } from './itemSources.js'
 import icons from '../game/icons.json'
 

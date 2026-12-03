@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import { play } from '../game/sound.js'
 import GameIcon from './GameIcon.vue'
 import GameTable from './GameTable.vue'

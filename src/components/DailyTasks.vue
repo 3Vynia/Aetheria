@@ -5,7 +5,7 @@ import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { SKILLS } from '../game/data/skills.js'
 import { STREAK_BONUS, STREAK_CAP } from '../game/meta.js'
-import { fmt, fmtTime } from '../game/format.js'
+import { fmt, fmtTime } from '../game/format.ts'
 import { play } from '../game/sound.js'
 import GameIcon from './GameIcon.vue'
 

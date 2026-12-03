@@ -7,7 +7,7 @@ import { help } from '../ui/tips.js'
 import { G, state } from '../game/engine.js'
 import { SKILLS, MAX_LEVEL } from '../game/data/skills.js'
 import { PRESTIGE } from '../game/data/progression.js'
-import { fmt, pct } from '../game/format.js'
+import { fmt, pct } from '../game/format.ts'
 import GameIcon from './GameIcon.vue'
 import ItemTile from './ItemTile.vue'
 

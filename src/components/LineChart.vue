@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { fmt, fmtHour } from '../game/format.js'
+import { fmt, fmtHour } from '../game/format.ts'
 
 // Single-series line chart on one axis, with a hover crosshair and tooltip
 const props = defineProps({

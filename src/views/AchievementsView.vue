@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import ProgressBar from '../ui/arcane/compat/ProgressBar.vue'
 import { state } from '../game/engine.js'
 import { ACHIEVEMENTS } from '../game/data/progression.js'
-import { fmt, fmtDate } from '../game/format.js'
+import { fmt, fmtDate } from '../game/format.ts'
 import ItemTile from '../components/ItemTile.vue'
 
 const unlocked = computed(() => ACHIEVEMENTS.filter(a => state.achievements[a.id]).length)

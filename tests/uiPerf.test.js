@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { effectScope, nextTick } from 'vue'
 import { G, state, newHero } from './helpers.js'
-import { fmt, fmtDec, fmtNum, fmtHour } from '../src/game/format.js'
+import { fmt, fmtDec, fmtNum, fmtHour } from '../src/game/format.ts'
 import { throttled } from '../src/ui/throttled.js'
 import { setLocale } from '../src/i18n/index.js'
 

@@ -12,7 +12,7 @@ import {
   MAX_LEVEL, xpToNext, FULL_MAX, BOND_MAX, BOND_TIERS, BASKET_MAX, NICK_MAX, HATCH_MS, PAT_COOLDOWN,
   GIFTS_AT, bondTier, companionBoost, dietOf, feedValue, giftEveryMs,
 } from '../game/data/companions.js'
-import { fmt, fmtDate, fmtTime } from '../game/format.js'
+import { fmt, fmtDate, fmtTime } from '../game/format.ts'
 import { modText } from '../i18n/mods.js'
 import { FESTIVAL_MAP } from '../game/data/festivals.js'
 import { OMEN_MAP } from '../game/data/omens.js'

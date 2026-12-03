@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import GameIcon from './GameIcon.vue'
 import HelpTip from './HelpTip.vue'
 

@@ -8,7 +8,7 @@ import { SKILLS } from '../game/data/skills.js'
 import { trackedGoals } from '../ui/tracker.js'
 import { throttled } from '../ui/throttled.js'
 import { goTo } from '../ui/focus.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import GameIcon from './GameIcon.vue'
 import ItemTile from './ItemTile.vue'
 

@@ -6,7 +6,7 @@ import InputIcon from '../ui/arcane/compat/InputIcon.vue'
 import { G, state } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
 import { CATEGORY_GROUPS, CATEGORIES, CATEGORY_ICON, itemCategory, groupOf } from '../game/data/categories.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import ItemTile from './ItemTile.vue'
 import GameIcon from './GameIcon.vue'
 

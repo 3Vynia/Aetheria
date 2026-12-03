@@ -1,4 +1,4 @@
-import { fmtNum } from '../game/format.js'
+import { fmtNum } from '../game/format.ts'
 import { t } from '../i18n/index.js'
 import { G } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'

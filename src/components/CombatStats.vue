@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { G, state } from '../game/engine.js'
-import { fmt, fmtDec, pct } from '../game/format.js'
+import { fmt, fmtDec, pct } from '../game/format.ts'
 import { useI18n } from 'vue-i18n'
 import { tip } from '../ui/tips.js'
 import GameIcon from './GameIcon.vue'

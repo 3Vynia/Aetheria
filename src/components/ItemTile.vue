@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { ITEMS } from '../game/data/items.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import GameIcon from './GameIcon.vue'
 import { itemTip } from '../ui/tips.js'
 import { QUALITIES } from '../game/data/actions.js'

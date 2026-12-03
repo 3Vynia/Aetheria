@@ -11,7 +11,7 @@ import { exitToTitle } from '../game/loop.js'
 import { ROLES, DIFFICULTIES } from '../game/data/character.js'
 import { encodeCode, decodeAny, makeLink, downloadFile, pickFile, importErrorKey } from '../game/transfer.js'
 import { listBackups, readBackup } from '../game/backup.js'
-import { fmtTime, fmtDateTime } from '../game/format.js'
+import { fmtTime, fmtDateTime } from '../game/format.ts'
 import GameIcon from './GameIcon.vue'
 import TypedConfirm from './TypedConfirm.vue'
 

@@ -10,7 +10,7 @@ import { TRUST_MAX, LOYAL_AT, mercXpNeed, mercIcon, mercTint } from '../game/dat
 import { mercName } from '../ui/company.js'
 import { ITEMS } from '../game/data/items.js'
 import { BOSSES } from '../game/data/combat.js'
-import { fmt, fmtTime, fmtClock } from '../game/format.js'
+import { fmt, fmtTime, fmtClock } from '../game/format.ts'
 import { modText } from '../i18n/mods.js'
 import { resolveParams } from '../i18n/index.js'
 import { play } from '../game/sound.js'

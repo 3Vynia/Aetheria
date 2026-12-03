@@ -12,7 +12,7 @@ import { PACTS, PACT_SHARDS, RECORD_BONUS, RECORDS, MEMENTO_MAX } from '../game/
 import { ITEMS } from '../game/data/items.js'
 import { TRIALS, TRIAL_MAP, TRIAL_SHARDS } from '../game/data/trials.js'
 import { RACES, LEGACY_XP } from '../game/data/races.js'
-import { fmt, fmtDec, fmtTime } from '../game/format.js'
+import { fmt, fmtDec, fmtTime } from '../game/format.ts'
 import { modText } from '../i18n/mods.js'
 import { play } from '../game/sound.js'
 import GameIcon from '../components/GameIcon.vue'

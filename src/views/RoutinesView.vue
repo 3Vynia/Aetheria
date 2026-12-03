@@ -12,7 +12,7 @@ import { AREAS, MONSTERS } from '../game/data/combat.js'
 import { ITEMS } from '../game/data/items.js'
 import { WEATHERS } from '../game/data/weather.js'
 import { SKILLS } from '../game/data/skills.js'
-import { fmtTime } from '../game/format.js'
+import { fmtTime } from '../game/format.ts'
 import GameIcon from '../components/GameIcon.vue'
 
 const { t } = useI18n()

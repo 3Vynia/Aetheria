@@ -2,7 +2,7 @@ import { named } from '../../i18n/bind.js'
 import { CHAPTERS } from './journal.js'
 import { ENDINGS } from './crown.js'
 import { ITEMS } from './items.js'
-import { fmtNum } from '../format.js'
+import { fmtNum } from '../format.ts'
 import { t } from '../../i18n/index.js'
 
 /* ---------------- Quests ---------------- */

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { G, state, newHero } from './helpers.js'
 import { ambienceFor } from '../src/game/music.js'
-import { fmt, setCompactNumbers } from '../src/game/format.js'
+import { fmt, setCompactNumbers } from '../src/game/format.ts'
 
 describe('music and ambience', () => {
   it('follow the weather and the time of day', () => {

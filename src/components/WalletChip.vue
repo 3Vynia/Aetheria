@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import Popover from '../ui/arcane/compat/Popover.vue'
 import { G, state } from '../game/engine.js'
 import { walletLines } from '../game/data/wallet.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import GameIcon from './GameIcon.vue'
 
 // The gold chip of the top bar; it opens the purse with every other currency

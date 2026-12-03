@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import InputNumber from '../ui/arcane/compat/InputNumber.vue'
 import { G, state } from '../game/engine.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 
 // A bet for a tavern table: typed, or set with a tap (least, half, double, most)
 const bet = defineModel({ type: Number, default: 100 })

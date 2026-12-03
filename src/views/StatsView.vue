@@ -11,7 +11,7 @@ import { HYBRIDS } from '../game/data/farm.js'
 import { RANKS } from '../game/data/guilds.js'
 import { CRAFTED_COUNT } from '../game/data/codex.js'
 import { WEEKLY_BOSSES } from '../game/data/weekly.js'
-import { fmt, fmtTime } from '../game/format.js'
+import { fmt, fmtTime } from '../game/format.ts'
 import LineChart from '../components/LineChart.vue'
 import GameIcon from '../components/GameIcon.vue'
 

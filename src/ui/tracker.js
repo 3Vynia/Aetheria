@@ -14,7 +14,7 @@ import { REGION_OF, regionPath } from '../game/data/world.js'
 import { UNIQUE_MERCS, mercIcon } from '../game/data/company.js'
 import { mercName } from './company.js'
 import { QUESTS, QUEST_STAT_ICONS, SHOP } from '../game/data/progression.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 
 const AREA_OF = Object.fromEntries(AREAS.flatMap(a => a.monsters.map(m => [m.id, a])))
 const DUNGEON_OF = Object.fromEntries(DUNGEONS.map(dg => [dg.boss.id, dg]))

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { G, state } from '../game/engine.js'
-import { fmt, fmtDec, pct } from '../game/format.js'
+import { fmt, fmtDec, pct } from '../game/format.ts'
 import { ITEMS, SLOTS, STAT_LABELS } from '../game/data/items.js'
 import { SKILLS } from '../game/data/skills.js'
 import { TOOL_TYPES, TOOL_SPEED_PER_TIER } from '../game/data/character.js'

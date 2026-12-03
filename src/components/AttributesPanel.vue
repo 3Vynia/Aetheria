@@ -5,7 +5,7 @@ import Button from '../ui/arcane/compat/Button.vue'
 import { useConfirm } from '../ui/arcane/compat/confirm'
 import { G, state } from '../game/engine.js'
 import { ATTRIBUTES, POINTS_PER_LEVEL, HERO_MAX_LEVEL, TALENT_POINT_EVERY } from '../game/data/character.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import { modText } from '../i18n/mods.js'
 import GameIcon from './GameIcon.vue'
 

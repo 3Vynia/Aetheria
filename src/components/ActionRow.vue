@@ -4,7 +4,7 @@ import { G, state } from '../game/engine.js'
 import { SKILLS } from '../game/data/skills.js'
 import { ITEMS } from '../game/data/items.js'
 import { TOOL_TYPES } from '../game/data/character.js'
-import { fmt } from '../game/format.js'
+import { fmt } from '../game/format.ts'
 import ItemTile from './ItemTile.vue'
 import QueueButton from './QueueButton.vue'
 
