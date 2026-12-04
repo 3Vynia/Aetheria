@@ -4,7 +4,7 @@ import { fromB64Url } from './vault.js'
 /*
   Creator saves: made and signed on the creator's computer with scripts/creator.mjs (ML-DSA-65, a
   post-quantum signature). The game holds only the public key, so it can tell such a save is genuine
-  but nobody can make one. A genuine creator save skips the review of plausibility.js.
+  but nobody can make one. A genuine creator save skips the review of plausibility.ts.
   Format: "AEC1." + base64url(deflated JSON) + "." + base64url(signature)
 */
 export const CREATOR_PREFIX = 'AEC1.'

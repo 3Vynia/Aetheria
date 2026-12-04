@@ -1,5 +1,5 @@
 import { seal, open, isSealed, sealBytes, openBytes } from './vault.js'
-import { reviewSave } from './plausibility.js'
+import { reviewSave } from './plausibility.ts'
 
 /*
   How a save is admitted into the game.
@@ -7,7 +7,7 @@ import { reviewSave } from './plausibility.js'
   - Plain JSON from the player's own browser (slots and backups from before sealing) is sealed as it is:
     no player's game is ever judged, blocked or lost by the change.
   - Plain JSON brought in from outside (old files and codes, or anything written by hand or by a
-    chatbot) goes through the review of plausibility.js and keeps the verdict, inside its seal.
+    chatbot) goes through the review of plausibility.ts and keeps the verdict, inside its seal.
   The verdict lives in save.integrity: { status: 'sealed' | 'reviewed' | 'altered' | 'creator', ... }
 */
 

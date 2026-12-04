@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { G, state, newHero } from './helpers.js'
 import { seal, open, isSealed } from '../src/game/vault.js'
-import { reviewSave, GAME_BIRTH } from '../src/game/plausibility.js'
+import { reviewSave, GAME_BIRTH } from '../src/game/plausibility.ts'
 import { encodeCode, decodeAny, importErrorKey } from '../src/game/transfer.js'
 
 const HOUR = 3600e3
