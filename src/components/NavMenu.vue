@@ -5,7 +5,7 @@ import { G, state } from '../game/engine.js'
 import { SKILLS, SKILL_CATS } from '../game/data/skills.js'
 import { QUESTS } from '../game/data/progression.js'
 import GameIcon from './GameIcon.vue'
-import { FEATURES } from '../game/features.js'
+import { FEATURES } from '../game/features.ts'
 import { tip } from '../ui/tips.js'
 import { useI18n } from 'vue-i18n'
 

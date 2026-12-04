@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { G, newHero } from './helpers.js'
 import { WEATHERS, WEATHER_MAP, BLOCK_HOURS, SEASON_MODS, NIGHT_MODS, seasonOf, isNight, weatherAt, nextWeather, skyTotals } from '../src/game/data/weather.js'
-import { FEATURES } from '../src/game/features.js'
+import { FEATURES } from '../src/game/features.ts'
 
 const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime()
 

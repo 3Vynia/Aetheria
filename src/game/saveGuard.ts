@@ -9,31 +9,36 @@
 
 // Puts every bad number in obj back to its value in defaults (or 0) and returns where they were.
 // nulls: also repair a null where the default is a number (saves written before this guard)
-export function repairNumbers(obj, defaults, nulls = false, path = '', found = []) {
+type Bag = Record<string, unknown>
+
+export function repairNumbers(obj: Bag, defaults: unknown, nulls = false, path = '', found: string[] = []): string[] {
   for (const k of Object.keys(obj)) {
     const v = obj[k]
-    const d = defaults && typeof defaults === 'object' ? defaults[k] : undefined
+    const d = defaults && typeof defaults === 'object' ? (defaults as Bag)[k] : undefined
     const at = path ? `${path}.${k}` : k
     if (typeof v === 'number') {
-      if (!Number.isFinite(v)) { obj[k] = Number.isFinite(d) ? d : 0; found.push(at) }
+      if (!Number.isFinite(v)) { obj[k] = typeof d === 'number' && Number.isFinite(d) ? d : 0; found.push(at) }
     } else if (v === null) {
       if (nulls && typeof d === 'number') { obj[k] = d; found.push(at) }
-    } else if (typeof v === 'object') repairNumbers(v, d, nulls, at, found)
+    } else if (typeof v === 'object') repairNumbers(v as Bag, d, nulls, at, found)
   }
   return found
 }
 
 // 'persistent', 'best-effort' or 'unknown'; shown in the feedback report
-export const storage = { mode: 'unknown' }
+export type StorageMode = 'persistent' | 'best-effort' | 'unknown'
+export const storage: { mode: StorageMode } = { mode: 'unknown' }
 
 // Asks the browser to keep the saves when it clears space. Chrome, Edge and Safari decide on their
 // own without asking; Firefox would show the player a prompt out of nowhere, so it is left alone there
-export async function keepStorage(nav = typeof navigator !== 'undefined' ? navigator : null) {
+type Nav = Pick<Navigator, 'userAgent'> & { storage?: Partial<StorageManager> }
+
+export async function keepStorage(nav: Nav | null = typeof navigator !== 'undefined' ? navigator : null): Promise<StorageMode> {
   const api = nav?.storage
   if (!api?.persisted) return storage.mode
   try {
     let kept = await api.persisted()
-    if (!kept && api.persist && !/firefox/i.test(nav.userAgent || '')) kept = await api.persist()
+    if (!kept && api.persist && !/firefox/i.test(nav?.userAgent || '')) kept = await api.persist()
     storage.mode = kept ? 'persistent' : 'best-effort'
   } catch { /* not allowed here, e.g. in some embedded pages */ }
   return storage.mode

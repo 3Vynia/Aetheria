@@ -5,7 +5,7 @@
    anywhere on its own.
    ========================================================= */
 
-import { storage } from './saveGuard.js'
+import { storage } from './saveGuard.ts'
 
 export const ITCH_URL = 'https://3vynia.itch.io/aetheria'
 export const ISSUES_URL = 'https://github.com/3Vynia/Aetheria/issues/new'

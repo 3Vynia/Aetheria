@@ -8,7 +8,7 @@ import {
 } from './data/festivals.js'
 import { guildRoster } from './data/guilds.js'
 import { PET_MAP } from './data/pets.js'
-import { FEATURES } from './features.js'
+import { FEATURES } from './features.ts'
 import { CROPS, ITEMS } from './data/items.js'
 import { ACTIONS } from './data/actions.js'
 import { CHARACTERS } from './data/journal.js'

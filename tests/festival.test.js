@@ -3,7 +3,7 @@ import { G, state, newHero, run } from './helpers.js'
 import { FESTIVALS, festivalAt, nextFestival, windowFor, shopFor, TRACK, fairAt, upcomingFairs, MARKET } from '../src/game/data/festivals.js'
 import { TITLE_MAP, EXTRA_AVATARS, titled } from '../src/game/data/cosmetics.js'
 import { PETS } from '../src/game/data/pets.js'
-import { FEATURES } from '../src/game/features.js'
+import { FEATURES } from '../src/game/features.ts'
 
 // Festivals are switched off in the game for now; these tests cover the feature itself
 beforeAll(() => { FEATURES.festivals = true })

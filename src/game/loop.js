@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import { G, state } from './engine.js'
 import { BACKUP_EVERY } from './backup.js'
-import { keepStorage } from './saveGuard.js'
+import { keepStorage } from './saveGuard.ts'
 
 const CATCHUP = 5        // a gap longer than this (seconds) is simulated in one go, e.g. after a sleeping tab
 const SUMMARY_MIN = 60   // show the "welcome back" summary after this many seconds away

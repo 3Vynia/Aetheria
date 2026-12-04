@@ -11,7 +11,7 @@ import { ACHIEVEMENTS } from '../game/data/progression.js'
 import { FESTIVAL_MAP } from '../game/data/festivals.js'
 import { OMEN_MAP } from '../game/data/omens.js'
 import ItemTile from './ItemTile.vue'
-import { FEATURES } from '../game/features.js'
+import { FEATURES } from '../game/features.ts'
 
 const visible = defineModel('visible', { type: Boolean })
 const { t } = useI18n()

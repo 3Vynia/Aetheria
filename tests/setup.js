@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { FEATURES } from '../src/game/features.js'
+import { FEATURES } from '../src/game/features.ts'
 import { setLocale } from '../src/i18n/index.js'
 
 // The engine saves to localStorage; give it an in-memory one. Every test starts with it empty:

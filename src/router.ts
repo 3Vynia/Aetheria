@@ -1,5 +1,5 @@
 import { createRouter, createMemoryHistory, type RouteRecordRaw } from 'vue-router'
-import { FEATURES } from './game/features.js'
+import { FEATURES } from './game/features.ts'
 
 const ROUTE_KEY = 'aetheria-route'
 

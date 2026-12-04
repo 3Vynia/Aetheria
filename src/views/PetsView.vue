@@ -20,7 +20,7 @@ import { play } from '../game/sound.js'
 import ItemTile from '../components/ItemTile.vue'
 import GameIcon from '../components/GameIcon.vue'
 import HelpTip from '../components/HelpTip.vue'
-import { FEATURES } from '../game/features.js'
+import { FEATURES } from '../game/features.ts'
 
 const { t } = useI18n()
 

@@ -5,9 +5,9 @@
    ========================================================= */
 
 const EVERY = 30 * 60e3
-const entryOf = html => html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1] || null
+const entryOf = (html: string): string | null => html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1] || null
 
-export function watchForUpdates(onNew) {
+export function watchForUpdates(onNew: () => void): () => void {
   const running = entryOf(document.documentElement.outerHTML)
   if (!running) return () => {}
   let told = false

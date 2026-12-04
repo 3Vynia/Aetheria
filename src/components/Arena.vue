@@ -15,7 +15,7 @@ import GameIcon from './GameIcon.vue'
 import { help, tip } from '../ui/tips.js'
 import SpokenText from './SpokenText.vue'
 import { BOSS_VOICES } from '../game/data/bossLines.js'
-import { speakerOf, mayTalk } from '../ui/bossTalk.js'
+import { speakerOf, mayTalk } from '../ui/bossTalk.ts'
 
 const { t } = useI18n()
 const act = computed(() => state.activity)

@@ -2,7 +2,7 @@
   Switches for whole features. A disabled feature keeps its code and data, so it can come back later
   by flipping its switch; saves keep whatever the player already earned from it.
 */
-export const FEATURES = {
+export const FEATURES: Record<'festivals' | 'weatherEffects', boolean> = {
   // Seasonal festivals and weekend fairs (tokens, points, track, shop, bonuses)
   festivals: true,
   // Weather, seasons and the night change modifiers and monster strength (tests switch it off to stay predictable)

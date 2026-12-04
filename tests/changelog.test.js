@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { CHANGELOG, SECTIONS } from '../src/game/data/changelog.js'
 import { i18n } from '../src/i18n/index.js'
-import { unseenUpdates } from '../src/ui/news.js'
+import { unseenUpdates } from '../src/ui/news.ts'
 
 describe('update notes', () => {
   it('list every update newest first, each with its texts', () => {

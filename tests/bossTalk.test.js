@@ -4,7 +4,7 @@ import { BOSSES, DUNGEONS } from '../src/game/data/combat.js'
 import { BOSS_PHASES } from '../src/game/data/fighting.js'
 import { ECHOES } from '../src/game/data/echoes.js'
 import { VOICES } from '../src/game/voices.js'
-import { speakerOf, mayTalk, forgetTalk } from '../src/ui/bossTalk.js'
+import { speakerOf, mayTalk, forgetTalk } from '../src/ui/bossTalk.ts'
 import { t, te } from '../src/i18n/index.js'
 
 describe('boss lines', () => {
