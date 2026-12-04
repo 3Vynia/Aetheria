@@ -1,14 +1,14 @@
-import { isSealed } from './vault.js'
+import { isSealed } from './vault.ts'
 import { isCreatorCode, openCreator } from './creator.js'
-import { sealForTransfer, openTransfer, admitImported, readSave } from './saveFile.js'
+import { sealForTransfer, openTransfer, admitImported, readSave } from './saveFile.ts'
 
 /*
   Moving a save between browsers and devices without a server:
   - a .aetheria file to download and load again,
   - a transfer code / link.
-  Both hold the save deflated and sealed (vault.js), so they cannot be read or edited outside the game.
+  Both hold the save deflated and sealed (vault.ts), so they cannot be read or edited outside the game.
   Older plain ones (.json files, AE1 codes, base64 codes) are always taken in, after the review of
-  plausibility.ts (saveFile.js).
+  plausibility.ts (saveFile.ts).
 */
 const CODE_PREFIX = 'AE1.'
 const LINK_PARAM = 'import'

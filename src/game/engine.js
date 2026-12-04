@@ -29,8 +29,8 @@ import { hunt, huntState } from './hunt.js'
 import { guide } from './guide.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.ts'
-import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.js'
-import { isSealed, open as openSealed } from './vault.js'
+import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.ts'
+import { isSealed, open as openSealed } from './vault.ts'
 import { recordError } from './feedback.js'
 import { crown, crownState } from './crown.js'
 import { routines, routinesState } from './routines.js'
@@ -46,7 +46,7 @@ import { combat } from './combat.js'
 import { progress } from './progress.js'
 import { races } from './races.js'
 import { RACES, DEFAULT_RACE, UNMARKED_TALENTS, SAP_REGEN } from './data/races.js'
-import { writeBackup, writeBefore, deleteBackups } from './backup.js'
+import { writeBackup, writeBefore, deleteBackups } from './backup.ts'
 import { slayer } from './slayer.js'
 import { company, companyState } from './company.js'
 import { tavernGames } from './tavernGames.js'
@@ -91,7 +91,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); return true } catch { return false } },
   del(k) { try { localStorage.removeItem(k) } catch { /* storage unavailable */ } },
 }
-/* Slots are sealed (vault.js). A plain one comes from a version from before sealing and is adopted as
+/* Slots are sealed (vault.ts). A plain one comes from a version from before sealing and is adopted as
    it is. Once this browser has been sealing for a week, though, no older tab can still be writing plain
    saves: a plain slot then was put there by hand, and gets the review an imported save gets (it is
    still loaded, at worst marked as altered) */
@@ -116,7 +116,7 @@ export function newState(profile = {}) {
     version: 3,
     created: Date.now(),
     // How this save came to be: sealed by the game, reviewed from an old plain file, marked as altered,
-    // or signed by the creator (saveFile.js, creator.js)
+    // or signed by the creator (saveFile.ts, creator.js)
     integrity: { status: 'sealed' },
     lastTick: Date.now(),
     name: profile.name || 'Adventurer',
@@ -355,7 +355,7 @@ export const G = {
     else if (Date.now() - saveWarnedAt > SAVE_WARN_EVERY) { saveWarnedAt = Date.now(); this.emit('saveFailed') }
     return ok
   },
-  // A copy of this slot in the backup store (see backup.js); resolves when written
+  // A copy of this slot in the backup store (see backup.ts); resolves when written
   backupNow() {
     if (this.slot === null) return Promise.resolve(null)
     const raw = toRaw(state)

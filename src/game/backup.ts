@@ -7,14 +7,14 @@
    A fourth copy keeps the game a slot held just before an import, a restore or a new hero replaced
    it, so that can be undone.
    Without IndexedDB (private windows) every call quietly does nothing.
-   Copies are sealed like the slots (vault.js); older plain ones are reviewed when read.
+   Copies are sealed like the slots (vault.ts); older plain ones are reviewed when read.
    ========================================================= */
-import { readSave } from './saveFile.js'
+import { readSave } from './saveFile.ts'
 
 const DB_NAME = 'aetheria-backups'
 const STORE = 'saves'
 // How old the copy of each tier may get before it is renewed
-export const TIERS = [
+export const TIERS: { id: string, every: number }[] = [
   { id: 'recent', every: 0 },
   { id: 'hour', every: 3600e3 },
   { id: 'day', every: 86400e3 },
@@ -22,10 +22,14 @@ export const TIERS = [
 export const BACKUP_EVERY = 5 * 60e3
 export const BEFORE = 'before'
 
-let dbPromise = null
-function db() {
+// A copy as it is stored; `info` is the slot summary shown in the lists
+export interface Backup { id: string, slot: string, tier: string, at: number, info: unknown, data: string }
+type Copy = Pick<Backup, 'at' | 'info' | 'data'>
+
+let dbPromise: Promise<IDBDatabase | null> | null = null
+function db(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null)
-  dbPromise ||= new Promise(resolve => {
+  dbPromise ||= new Promise<IDBDatabase | null>(resolve => {
     try {
       const req = indexedDB.open(DB_NAME, 1)
       req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' })
@@ -36,10 +40,10 @@ function db() {
   return dbPromise
 }
 // One request in its own transaction, as a promise (null when anything fails)
-async function run(mode, fn) {
+async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T | null> {
   const d = await db()
   if (!d) return null
-  return new Promise(resolve => {
+  return new Promise<T | null>(resolve => {
     try {
       const req = fn(d.transaction(STORE, mode).objectStore(STORE))
       req.onsuccess = () => resolve(req.result ?? null)
@@ -49,17 +53,17 @@ async function run(mode, fn) {
 }
 
 // Every copy of a slot, newest first
-export async function listBackups(slot) {
-  const all = (await run('readonly', s => s.getAll())) || []
-  const order = id => TIERS.findIndex(t => t.id === id)
+export async function listBackups(slot: string): Promise<Backup[]> {
+  const all = ((await run('readonly', s => s.getAll())) || []) as Backup[]
+  const order = (id: string) => TIERS.findIndex(t => t.id === id)
   return all.filter(b => b.slot === slot).sort((a, b) => b.at - a.at || order(a.tier) - order(b.tier))
 }
 
-const put = (slot, tier, copy) => run('readwrite', s => s.put({ id: `${slot}:${tier}`, slot, tier, at: copy.at, info: copy.info, data: copy.data }))
+const put = (slot: string, tier: string, copy: Copy) => run('readwrite', s => s.put({ id: `${slot}:${tier}`, slot, tier, at: copy.at, info: copy.info, data: copy.data }))
 
 // Writes the recent copy. When an older tier is missing or out of date, the copies below it move up a
 // step first (the hour copy becomes the day copy, the recent one the hour copy). `info` is the slot summary
-export async function writeBackup(slot, data, info, now = Date.now()) {
+export async function writeBackup(slot: string, data: string, info: unknown, now = Date.now()): Promise<true> {
   const have = Object.fromEntries((await listBackups(slot)).map(b => [b.tier, b]))
   let top = 0
   TIERS.forEach((tier, k) => {
@@ -72,15 +76,15 @@ export async function writeBackup(slot, data, info, now = Date.now()) {
 }
 
 // Keeps the game a slot holds right before something replaces it
-export function writeBefore(slot, data, info, now = Date.now()) {
+export function writeBefore(slot: string, data: string, info: unknown, now = Date.now()) {
   return put(slot, BEFORE, { at: now, info, data })
 }
 
-export async function readBackup(slot, tier) {
-  const b = await run('readonly', s => s.get(`${slot}:${tier}`))
+export async function readBackup(slot: string, tier: string) {
+  const b = await run('readonly', s => s.get(`${slot}:${tier}`) as IDBRequest<Backup | undefined>)
   return b ? readSave(b.data) : null
 }
 
-export async function deleteBackups(slot) {
+export async function deleteBackups(slot: string): Promise<void> {
   for (const tier of [...TIERS.map(t => t.id), BEFORE]) await run('readwrite', s => s.delete(`${slot}:${tier}`))
 }

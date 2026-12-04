@@ -45,7 +45,7 @@ async function readSave(file) {
   // A sealed file: open it with the key of this computer's builds
   const env = fs.readFileSync(new URL('../.env.local', import.meta.url), 'utf8')
   process.env.VITE_SAVE_KEY = env.match(/VITE_SAVE_KEY=(.+)/)?.[1]?.trim()
-  const { openTransfer } = await import('../src/game/saveFile.js')
+  const { openTransfer } = await import('../src/game/saveFile.ts')
   return openTransfer(text)
 }
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { IDBFactory } from 'fake-indexeddb'
 import { G, state, newHero } from './helpers.js'
-import { listBackups, writeBackup, readBackup, deleteBackups, BACKUP_EVERY, BEFORE } from '../src/game/backup.js'
+import { listBackups, writeBackup, readBackup, deleteBackups, BACKUP_EVERY, BEFORE } from '../src/game/backup.ts'
 import { decodeAny, isSave } from '../src/game/transfer.js'
 import { readFileSync, readdirSync } from 'node:fs'
 

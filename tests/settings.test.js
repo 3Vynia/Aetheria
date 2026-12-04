@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { G, state, newHero } from './helpers.js'
-import { listBackups, writeBackup, readBackup } from '../src/game/backup.js'
+import { listBackups, writeBackup, readBackup } from '../src/game/backup.ts'
 import { TEXT_SIZES, TOAST_LEVELS, zoomFor } from '../src/game/data/settings.js'
 import { i18n } from '../src/i18n/index.js'
 

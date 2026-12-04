@@ -1,5 +1,5 @@
 import { CREATOR_PUBLIC_KEY } from './creatorKey.js'
-import { fromB64Url } from './vault.js'
+import { fromB64Url } from './vault.ts'
 
 /*
   Creator saves: made and signed on the creator's computer with scripts/creator.mjs (ML-DSA-65, a

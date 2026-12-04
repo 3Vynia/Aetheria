@@ -20,7 +20,8 @@ export default [
   { files: ['scripts/**', '*.config.js', 'public/sw.js'], languageOptions: { globals: { ...globals.node, ...globals.serviceworker } } },
   { files: ['tests/**'], languageOptions: { globals: { ...globals.node } } },
   // TypeScript: .ts files, and components written with <script lang="ts">
-  { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser } },
+  // TypeScript itself finds undefined names in .ts files (and knows the DOM's types, which no-undef does not)
+  { files: ['**/*.ts'], languageOptions: { parser: tseslint.parser }, rules: { 'no-undef': 'off' } },
   { files: ['**/*.vue'], languageOptions: { parserOptions: { parser: { ts: tseslint.parser } } } },
   {
     files: ['**/*.ts', '**/*.vue'],

@@ -15,7 +15,7 @@ import LanguageSelect from './LanguageSelect.vue'
 import ThemeSelect from './ThemeSelect.vue'
 import TypedConfirm from './TypedConfirm.vue'
 import { decodeAny, pickFile, takeLinkCode, importErrorKey } from '../game/transfer.js'
-import { listBackups, readBackup, deleteBackups } from '../game/backup.js'
+import { listBackups, readBackup, deleteBackups } from '../game/backup.ts'
 
 const { t } = useI18n()
 const confirm = useConfirm()

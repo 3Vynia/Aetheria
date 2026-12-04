@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { G, state, newHero, setLevel, run } from './helpers.js'
 import { decodeAny } from '../src/game/transfer.js'
-import { seal, open } from '../src/game/vault.js'
+import { seal, open } from '../src/game/vault.ts'
 
 describe('save slots', () => {
   beforeEach(() => newHero({ name: 'Saver' }))

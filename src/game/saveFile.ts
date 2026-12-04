@@ -1,9 +1,9 @@
-import { seal, open, isSealed, sealBytes, openBytes } from './vault.js'
+import { seal, open, isSealed, sealBytes, openBytes } from './vault.ts'
 import { reviewSave } from './plausibility.ts'
 
 /*
   How a save is admitted into the game.
-  - Sealed saves (vault.js) are opened and trusted: only the game can have written them.
+  - Sealed saves (vault.ts) are opened and trusted: only the game can have written them.
   - Plain JSON from the player's own browser (slots and backups from before sealing) is sealed as it is:
     no player's game is ever judged, blocked or lost by the change.
   - Plain JSON brought in from outside (old files and codes, or anything written by hand or by a
@@ -14,7 +14,15 @@ import { reviewSave } from './plausibility.ts'
 // A plain save from this player's own browser (a slot or backup from before sealing, or one written by
 // an older version still open in another tab) is theirs: it is sealed as it is, never judged. It keeps
 // an earlier "altered" mark, but cannot make itself a creator save
-export function adoptPlain(s) {
+// A save is whatever the game wrote
+type Save = any
+export type Integrity =
+  | { status: 'sealed', adopted: number }
+  | { status: 'reviewed', at: number }
+  | { status: 'altered', at: number, reasons?: string[] }
+  | { status: 'creator', at: number }
+
+export function adoptPlain(s: Save): Save {
   if (!s || typeof s !== 'object') throw new Error('Invalid save')
   s.integrity = s.integrity?.status === 'altered' ? s.integrity : { status: 'sealed', adopted: Date.now() }
   return s
@@ -22,7 +30,7 @@ export function adoptPlain(s) {
 
 // A plain save brought in from outside (an old .json file or code) goes through the review, and keeps
 // the verdict, inside its seal, from then on. It is always taken in: at worst it is marked as altered
-export function admitImported(s) {
+export function admitImported(s: Save): Save {
   if (!s || typeof s !== 'object') throw new Error('Invalid save')
   const before = s.integrity?.status === 'altered' ? s.integrity : null
   const review = reviewSave(s)
@@ -34,19 +42,19 @@ export function admitImported(s) {
 
 // A save as the browser keeps it (slots, backups), sealed or, from older versions, plain. `imported`
 // marks text the player brought in from outside
-export function readSave(raw, { imported = false } = {}) {
+export function readSave(raw: string, { imported = false } = {}): Save {
   if (isSealed(raw)) return open(raw)
   const s = JSON.parse(raw)
   return imported ? admitImported(s) : adoptPlain(s)
 }
-export const writeSave = obj => seal(obj)
+export const writeSave = (obj: Save): string => seal(obj)
 
 /* Files and transfer codes are compressed before sealing, so links stay short */
-const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())
-export async function sealForTransfer(obj) {
+const pipe = async (bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> => new Uint8Array(await new Response(new Blob([bytes as Uint8Array<ArrayBuffer>]).stream().pipeThrough(stream)).arrayBuffer())
+export async function sealForTransfer(obj: Save): Promise<string> {
   return sealBytes(await pipe(new TextEncoder().encode(JSON.stringify(obj)), new CompressionStream('deflate-raw')))
 }
-export async function openTransfer(str) {
+export async function openTransfer(str: string): Promise<Save> {
   const bytes = openBytes(str)
   // Saves sealed by the browser store are plain JSON inside; transfers are deflated
   const json = bytes[0] === 0x7b ? bytes : await pipe(bytes, new DecompressionStream('deflate-raw'))

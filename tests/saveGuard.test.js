@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { G, state, newHero, run } from './helpers.js'
 import { repairNumbers, keepStorage, storage } from '../src/game/saveGuard.ts'
 import { sessionErrors, clearErrors, buildReport } from '../src/game/feedback.js'
-import { seal, open } from '../src/game/vault.js'
+import { seal, open } from '../src/game/vault.ts'
 
 describe('bad numbers in a save', () => {
   beforeEach(() => { newHero(); clearErrors() })
