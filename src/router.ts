@@ -45,6 +45,8 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({ history: createMemoryHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 
 export function initialRoute(): string {
+  // In development a path typed in the address bar opens that screen
+  if (import.meta.env.DEV && location.pathname !== '/') return location.pathname
   try { return localStorage.getItem(ROUTE_KEY) || '/' } catch { return '/' }
 }
 router.afterEach(to => {

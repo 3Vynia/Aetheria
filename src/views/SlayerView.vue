@@ -2,11 +2,11 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from '../ui/arcane/compat/Button.vue'
-import SelectButton from '../ui/arcane/compat/SelectButton.vue'
+import SectionBoard from '../ui/arcane/SectionBoard.vue'
 import { G, state } from '../game/engine.js'
 import { MONSTERS, AREAS, SLAYER_SHOP, monsterLevel } from '../game/data/combat.js'
 import { TASK_KINDS, SLAYER_PERKS, REROLL_COST, BLOCK_COST, BLOCK_MAX, STREAK_CHEST_EVERY } from '../game/data/slayer.js'
-import { fmt, pct } from '../game/format.ts'
+import { fmt, pct, fmtTime } from '../game/format.ts'
 import { play } from '../game/sound.js'
 import SkillBanner from '../components/SkillBanner.vue'
 import ItemTile from '../components/ItemTile.vue'
@@ -16,11 +16,33 @@ import HuntBounties from '../components/HuntBounties.vue'
 import HuntBeast from '../components/HuntBeast.vue'
 import HuntCrafts from '../components/HuntCrafts.vue'
 import { HUNT_PERKS } from '../game/data/hunt.js'
+import { SKILLS } from '../game/data/skills.js'
+import { throttled } from '../ui/throttled.ts'
 
-// The lodge's tabs: the slayer's tasks, the wanted posters, the roaming beast, craft tasks and the shop
+// The lodge: the slayer's task in front, and a plate for each other part (wanted posters, the roaming
+// beast, craft tasks, the shop) that tells how it stands without opening it
 const { t } = useI18n()
-const tab = ref('tasks')
-const tabs = computed(() => ['tasks', 'bounties', 'beast', 'crafts', 'shop'].map(v => ({ value: v, label: t(`hunt.tabs.${v}`) })))
+const open = ref(null)
+const now = throttled(() => (void state.lastTick, Date.now()), 1000)
+const sections = computed(() => {
+  void now.value
+  const posters = G.ensurePosters()
+  const beast = G.ensureBeast(), found = G.beastFound(), area = G.beastArea()
+  const craft = G.ensureHunt().craft.task
+  const afford = [...HUNT_PERKS, ...SLAYER_PERKS].filter(p => !G.slayerPerk(p.id) && state.slayer.points >= p.cost).length
+  return [
+    { id: 'bounties', icon: 'crowned-skull', label: t('hunt.tabs.bounties'), wide: true, badge: posters.length || null,
+      status: posters.length ? t('hunt.board.posters', { n: posters.length }) : t('hunt.nextPoster', { time: fmtTime(Math.max(0, (G.ensureHunt().nextPoster || 0) - Date.now()) / 1000) }) },
+    { id: 'beast', icon: 'wolf-howl', label: t('hunt.tabs.beast'), wide: true, hot: found, badge: found ? '!' : null,
+      status: beast.slain ? t('hunt.slain') : found ? t('hunt.board.found')
+        : (area ? t('hunt.seenIn', { area: area.name }) + ' · ' : '') + t('hunt.movesIn', { time: fmtTime(G.beastMovesIn() / 1000) }) },
+    { id: 'crafts', icon: 'anvil-impact', label: t('hunt.tabs.crafts'),
+      status: craft ? t('hunt.board.craftOn', { skill: SKILLS[craft.skill]?.name || craft.skill, pct: pct(Math.min(1, G.taskCur(craft) / craft.target)) }) : t('hunt.board.craftPick'),
+      hot: !craft, badge: craft ? null : '!' },
+    { id: 'shop', icon: 'two-coins', label: t('hunt.tabs.shop'), wide: true, badge: afford || null, hot: afford > 0,
+      status: t('hunt.board.points', { n: fmt(state.slayer.points) }) },
+  ]
+})
 function huntPerk(p) { if (G.buyHuntPerk(p.id)) { play('level'); G.toast(p.icon, 'slayer.perkBought', { name: t(`hunt.perks.${p.id}.name`) }, 'success') } }
 
 const sl = computed(() => G.ensureSlayer())
@@ -41,8 +63,9 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
 <template>
   <div>
     <SkillBanner skill="slayer" />
-    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" style="margin-top:18px" />
-    <div v-if="tab === 'tasks'" class="two-col">
+    <SectionBoard v-model="open" :sections="sections" :mainLabel="$t('hunt.tabs.tasks')" mainIcon="death-skull">
+    <template #main>
+    <div class="two-col">
       <div class="panel pad">
         <h3 class="panel-title"><GameIcon name="death-skull" /> {{ $t('slayer.current') }} <HelpTip k="sections.slayerTask" /></h3>
         <template v-if="task && m">
@@ -110,11 +133,12 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
       </div>
     </div>
 
-    <HuntBounties v-else-if="tab === 'bounties'" />
-    <HuntBeast v-else-if="tab === 'beast'" />
-    <HuntCrafts v-else-if="tab === 'crafts'" />
+    </template>
+    <template #bounties><HuntBounties /></template>
+    <template #beast><HuntBeast /></template>
+    <template #crafts><HuntCrafts /></template>
 
-    <template v-else>
+    <template #shop>
     <div class="row" style="margin-bottom:10px"><span class="tag gold tnum">{{ $t('slayer.points') }}: {{ fmt(state.slayer.points) }}</span></div>
     <div class="section-title" style="margin-top:0">{{ $t('slayer.perks') }} <HelpTip k="sections.slayerPerks" /></div>
     <div class="grid-wide">
@@ -147,6 +171,7 @@ function block(id) { if (G.blockMonster(id)) G.toast('cross-mark', 'slayer.block
       </div>
     </div>
     </template>
+    </SectionBoard>
   </div>
 </template>
 
