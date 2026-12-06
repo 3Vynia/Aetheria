@@ -1,0 +1,160 @@
+/* =========================================================
+   MOTION — the dark theme dressed as the "Motionsite" skin of the interface studies: a deep black sky with a slowly
+   moving aurora and film grain, liquid glass panels lit by a spot that follows the pointer, big tight type, pill
+   labels and buttons. Loaded after the arcane sheets; the light theme keeps the dawn look.
+   Effects: reduced stops the aurora, grain and entrances; minimal also drops the glass blur. Reduced motion likewise.
+   ========================================================= */
+@property --spot { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+:root:not([data-theme="light"]) .arcane {
+  --a-sky: #04050a;
+  --a-sky-2: #070912;
+  --a-glass: rgba(255, 255, 255, 0.02);
+  --a-glass-hi: rgba(255, 255, 255, 0.1);
+  --a-glass-solid: #0b0d17;
+  --a-edge: rgba(255, 255, 255, 0.12);
+  --a-edge-hi: rgba(200, 182, 255, 0.5);
+  --a-ink: #f4f5fa;
+  --a-ink-2: #d6d9e6;
+  --a-mist: #9aa0b8;
+  --a-faint: #7c8299;
+  /* The old gold accent becomes the lavender of the aurora; gold stays for legendary things */
+  --a-gold: #c8b6ff;
+  --a-gold-hi: #e6ddff;
+  --a-gold-lo: #7c5cff;
+  --a-on-gold: #05060c;
+  --a-aether: #6fe3ff;
+  --a-arcane: #7c5cff;
+  --a-rose: #ff50aa;
+  --a-ruby: #ff5d73;
+  --a-leaf: #6ee7a0;
+  --a-hp: #ff5d8f;
+  --a-xp: #6fe3ff;
+  --a-r-legendary: #ffc65a;
+  --a-track: rgba(255, 255, 255, 0.08);
+  --a-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  --a-radius: 28px;
+}
+:root:not([data-theme="light"]) body.arcane {
+  --gold-grad: linear-gradient(90deg, #7c5cff, #6fe3ff, #fff);
+  --on-gold: #05060c;
+  --radius: 20px;
+  --m-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root:not([data-theme="light"]):not([data-font="plain"]) body.arcane {
+  --a-font: 'Inter Tight', 'Segoe UI', system-ui, sans-serif;
+  --a-display: 'Inter Tight', 'Segoe UI', system-ui, sans-serif;
+  --font: var(--a-font);
+  --font-display: var(--a-font);
+}
+
+/* ---------- the sky: four aurora lights that drift, and grain over them ---------- */
+:root:not([data-theme="light"]) .a-sky { background: #04050a; }
+:root:not([data-theme="light"]) .a-sky i { display: none; }
+:root:not([data-theme="light"]) .a-sky::before { content: ''; position: absolute; inset: -25%; will-change: transform;
+  background: radial-gradient(38% 32% at 22% 28%, rgba(124, 92, 255, 0.75), transparent 70%), radial-gradient(34% 30% at 78% 22%, rgba(0, 200, 255, 0.55), transparent 70%),
+    radial-gradient(40% 34% at 62% 78%, rgba(255, 80, 170, 0.5), transparent 70%), radial-gradient(30% 26% at 18% 82%, rgba(255, 170, 60, 0.35), transparent 70%);
+  filter: blur(30px); animation: m-flow 22s ease-in-out infinite alternate; }
+:root:not([data-theme="light"]) .a-sky::after { content: ''; position: absolute; inset: -50%; opacity: 0.16; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: m-grain 0.8s steps(6) infinite; }
+@keyframes m-flow { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(4%, -3%) rotate(8deg) scale(1.12); } 100% { transform: translate(-4%, 3%) rotate(-6deg) scale(1.05); } }
+@keyframes m-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
+
+/* ---------- liquid glass, with a spot of light under the pointer (--mx/--my set by ui/spotlight.ts) ---------- */
+:root:not([data-theme="light"]) body.arcane :is(.panel, .card, .banner, .group-head, .guild, .member) {
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.1 * var(--spot))), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 40%), rgba(8, 10, 18, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); transition: --spot 0.3s, border-color 0.2s; }
+:root:not([data-theme="light"]) body.arcane :is(.panel, .card, .banner, .group-head, .guild, .member):hover { --spot: 1; }
+:root:not([data-theme="light"]) body.arcane :is(.panel, .banner) { border-radius: 28px; }
+:root:not([data-theme="light"]) body.arcane .card { border-radius: 20px; }
+:root:not([data-theme="light"]) body.arcane .card:hover { border-color: rgba(255, 255, 255, 0.24); }
+/* A card that tints itself (an action running, a rarity) keeps its colour under the glass */
+:root:not([data-theme="light"]) body.arcane .card.action.active { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.1 * var(--spot))), transparent 60%),
+  linear-gradient(160deg, color-mix(in srgb, var(--c) 18%, transparent), rgba(8, 10, 18, 0.5) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 24px -6px var(--c); }
+:root:not([data-theme="light"]) body.arcane .banner { background: radial-gradient(640px 240px at 0% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%),
+  radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.1 * var(--spot))), transparent 60%), linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 40%), rgba(8, 10, 18, 0.5); }
+
+/* ---------- each screen's panels rise in, one after another ---------- */
+:root:not([data-theme="light"]) body.arcane .view > div > :is(.panel, .card, .banner, .two-col, .s-board, .grid-wide, .grid-cards) { animation: m-in 0.9s var(--m-ease) both; }
+:root:not([data-theme="light"]) body.arcane .view > div > :nth-child(2) { animation-delay: 0.1s; }
+:root:not([data-theme="light"]) body.arcane .view > div > :nth-child(3) { animation-delay: 0.2s; }
+:root:not([data-theme="light"]) body.arcane .view > div > :nth-child(4) { animation-delay: 0.3s; }
+:root:not([data-theme="light"]) body.arcane .view > div > :nth-child(n + 5) { animation-delay: 0.4s; }
+@keyframes m-in { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } }
+
+/* ---------- type: big and tight; labels in glass pills ---------- */
+:root:not([data-theme="light"]) body.arcane .banner-title { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; font-variant: normal; }
+:root:not([data-theme="light"]) body.arcane .topbar-title { font-size: 24px; font-weight: 800; letter-spacing: -0.035em; font-variant: normal; }
+:root:not([data-theme="light"]) body.arcane .panel-title { width: fit-content; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; font-variant: normal; color: var(--a-ink);
+  padding: 6px 14px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); margin-bottom: 16px; }
+:root:not([data-theme="light"]) body.arcane .panel-title .gi { width: 14px; height: 14px; color: var(--a-gold); }
+:root:not([data-theme="light"]) body.arcane .section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: var(--a-mist); font-variant: normal; }
+:root:not([data-theme="light"]) body.arcane :is(.big-num, .stat-num, .num-lg) { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
+/* The one serif word of the screen: the name of the game */
+:root:not([data-theme="light"]) body.arcane .brand-name { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 30px; letter-spacing: -0.02em; font-variant: normal;
+  background: linear-gradient(90deg, #c8b6ff, #6fe3ff); -webkit-background-clip: text; background-clip: text; color: transparent; animation: none; }
+:root:not([data-theme="light"]) body.arcane .brand-sub { font-weight: 600; letter-spacing: 0.22em; }
+
+/* ---------- buttons: glass pills; the main one white with a violet glow and an arrow ---------- */
+:root:not([data-theme="light"]) body.arcane .p-button { background: #fff; color: #05060c; border: 1px solid #fff; font-weight: 600; letter-spacing: -0.01em;
+  box-shadow: 0 10px 40px -8px rgba(160, 140, 255, 0.8); transition: transform 0.18s var(--m-ease), box-shadow 0.25s, background 0.2s; }
+:root:not([data-theme="light"]) body.arcane .p-button:not(:disabled):hover { background: #fff; color: #05060c; border-color: #fff; filter: none; transform: translateY(-1px); box-shadow: 0 14px 44px -8px rgba(160, 140, 255, 0.95); }
+:root:not([data-theme="light"]) body.arcane .p-button:not(:disabled):active { transform: scale(0.97); }
+:root:not([data-theme="light"]) body.arcane .p-button::after { display: none; }
+/* The arrow only on main buttons that carry a label, so small icon buttons stay clean */
+:root:not([data-theme="light"]) body.arcane .p-button:not(.p-button-secondary, .p-button-outlined, .p-button-text, .p-button-link, .p-button-danger, .p-button-sm):has(> .p-button-label)::after {
+  content: '\2197'; display: grid; position: static; inset: auto; transform: none; transition: none; place-items: center; flex-shrink: 0; width: 24px; height: 24px; margin: -4px -8px -4px 2px;
+  border-radius: 50%; background: #05060c; color: #fff; font-size: 13px; }
+:root:not([data-theme="light"]) body.arcane :is(.p-button-secondary, .p-button-outlined).p-button { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.18); color: #fff;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+:root:not([data-theme="light"]) body.arcane :is(.p-button-secondary, .p-button-outlined).p-button:not(:disabled):hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.35); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+:root:not([data-theme="light"]) body.arcane .p-button.p-button-danger { background: rgba(255, 93, 115, 0.18); border-color: rgba(255, 93, 115, 0.5); color: #ffc1ca; box-shadow: none; }
+:root:not([data-theme="light"]) body.arcane .p-button.p-button-danger:not(:disabled):hover { background: rgba(255, 93, 115, 0.28); color: #ffd6dc; box-shadow: 0 0 24px -6px rgba(255, 93, 115, 0.7); }
+:root:not([data-theme="light"]) body.arcane :is(.p-button-text, .p-button-link).p-button { background: transparent; border-color: transparent; box-shadow: none; color: var(--a-ink-2); }
+:root:not([data-theme="light"]) body.arcane :is(.p-button-text, .p-button-link).p-button:not(:disabled):hover { background: rgba(255, 255, 255, 0.07); color: #fff; box-shadow: none; }
+
+/* ---------- chosen tab and HUD chips in glass ---------- */
+:root:not([data-theme="light"]) body.arcane .p-togglebutton.p-togglebutton-checked { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 24px -8px #7c5cff; }
+:root:not([data-theme="light"]) body.arcane .page-tabs .p-togglebutton { font: 600 13px var(--a-font); letter-spacing: 0.04em; }
+:root:not([data-theme="light"]) body.arcane .page-tabs .p-togglebutton.p-togglebutton-checked { color: #fff; }
+:root:not([data-theme="light"]) body.arcane :is(.chip, .hero-chip) { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+
+/* ---------- bars: thin pills; progress in the aurora's colours, coloured bars glow in their own ---------- */
+:root:not([data-theme="light"]) body.arcane .bar { border-radius: 99px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+:root:not([data-theme="light"]) body.arcane .bar[style*="--c"] > i { box-shadow: 0 0 14px -2px var(--c); }
+:root:not([data-theme="light"]) body.arcane .bar:not([style*="--c"], .hp, .hp-ok) > i { background: linear-gradient(90deg, #7c5cff, #6fe3ff, #fff); box-shadow: 0 0 14px #7c5cff; }
+:root:not([data-theme="light"]) body.arcane .bar:is(.hp, .hp-ok) > i { box-shadow: 0 0 14px -2px currentColor; }
+:root:not([data-theme="light"]) body.arcane .bar > i::after { display: none; }
+
+/* ---------- hints, menus, dialogs ---------- */
+:root:not([data-theme="light"]) .p-tooltip { --tip-bg: rgba(12, 14, 24, 0.92); --tip-rim: rgba(255, 255, 255, 0.14); }
+:root:not([data-theme="light"]) .p-tooltip .p-tooltip-text { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+:root:not([data-theme="light"]) body.arcane :is(.p-popover, .p-select-overlay, .p-menu, .p-dialog) { background: rgba(12, 14, 24, 0.82); border-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
+:root:not([data-theme="light"]) body.arcane .p-dialog { border-radius: 28px; }
+:root:not([data-theme="light"]) body.arcane .p-dialog-title { font-family: var(--a-font); font-weight: 800; letter-spacing: -0.03em; font-variant: normal; }
+
+/* ---------- the rail: one more pane of the same glass ---------- */
+:root:not([data-theme="light"]) body.arcane .sidebar { background: rgba(255, 255, 255, 0.04); border-right-color: rgba(255, 255, 255, 0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+:root:not([data-theme="light"]) body.arcane .nav-item.active { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+:root:not([data-theme="light"]) body.arcane .nav-item.active::before { background: linear-gradient(180deg, #c8b6ff, #6fe3ff); box-shadow: 0 0 10px #7c5cff; }
+:root:not([data-theme="light"]) body.arcane .nav-item.active .nav-icon { background: rgba(255, 255, 255, 0.14); color: #fff; }
+:root:not([data-theme="light"]) body.arcane .nav-badge { background: #fff; color: #05060c; }
+:root:not([data-theme="light"]) body.arcane .brand-mark { background: linear-gradient(160deg, #c8b6ff, #7c5cff 55%, #3a24b0); filter: drop-shadow(0 0 14px rgba(124, 92, 255, 0.6)); }
+
+/* ---------- small marks in the new light: count pips white, the corner filigree in lavender ---------- */
+:root:not([data-theme="light"]) body.arcane .s-board .pip { background: #fff; color: #05060c; box-shadow: 0 0 14px -2px #7c5cff; }
+:root:not([data-theme="light"]) body.arcane .banner::before { filter: hue-rotate(215deg) saturate(0.7) brightness(1.15); }
+
+/* ---------- quieter effect levels ---------- */
+:root:not([data-theme="light"]) body.arcane.fx-reduced .a-sky::before, :root:not([data-theme="light"]) body.arcane.fx-reduced .a-sky::after,
+:root:not([data-theme="light"]) body.arcane.fx-reduced .view > div > * { animation: none; }
+:root:not([data-theme="light"]) body.arcane.fx-minimal .a-sky::before, :root:not([data-theme="light"]) body.arcane.fx-minimal .a-sky::after { display: none; }
+:root:not([data-theme="light"]) body.arcane.fx-minimal :is(.panel, .card, .banner, .group-head, .guild, .member, .sidebar) { background: #0b0d17; backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-theme="light"]) .a-sky::after { display: none; }
+  :root:not([data-theme="light"]) .a-sky::before, :root:not([data-theme="light"]) body.arcane .view > div > * { animation: none !important; }
+}

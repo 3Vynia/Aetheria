@@ -5,6 +5,7 @@ import './styles/main.css'
 import './styles/arcane.css'
 import './styles/arcane-shell.css'
 import './styles/arcane-widgets.css'
+import './styles/motion.css'
 import App from './App.vue'
 import router, { initialRoute } from './router.ts'
 import { applyTheme, applyLook, watchFx } from './theme.ts'
@@ -14,6 +15,7 @@ import { installErrorLog, recordError, isChunkError } from './game/feedback.js'
 import { CHANGELOG } from './game/data/changelog.js'
 import { showBootError } from './bootError.js'
 import { installSideScroll } from './ui/sideScroll.ts'
+import { installSpotlight } from './ui/spotlight.ts'
 
 // Expose the engine, the router and the music for debugging from the console in development builds
 if (import.meta.env.DEV) {
@@ -67,6 +69,7 @@ async function boot() {
   router.replace(initialRoute()).catch(() => router.replace('/'))
   app.mount('#app')
   installSideScroll()
+  installSpotlight()
   watchFx(() => G.toast('sparkles', 'settings.fxAuto', {}, 'info'))
   // An error while setting up the app leaves nothing on screen
   if (!document.getElementById('app')?.children.length) throw new Error('The app rendered nothing')
