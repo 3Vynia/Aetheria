@@ -134,6 +134,26 @@ body.arcane .p-togglebutton.p-togglebutton-checked { color: var(--a-ink); backgr
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px color-mix(in srgb, var(--a-gold) 55%, transparent), 0 0 18px -8px var(--a-gold); }
 body.arcane .p-togglebutton-checked .p-togglebutton-content { background: transparent; box-shadow: none; color: inherit; }
 @media (max-width: 760px) { body.arcane .p-selectbutton { border-radius: 18px; } }
+/* Screen tabs as the tabs of a grimoire: plates standing on a gilded rule, the open one lit and crowned with a gem */
+body.arcane .p-selectbutton.page-tabs { position: relative; background: none; border: 0; border-radius: 0; padding: 0 6px; gap: 6px; backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 20px; }
+body.arcane .p-selectbutton.page-tabs::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-gold) 50%, transparent) 12%, color-mix(in srgb, var(--a-gold) 50%, transparent) 88%, transparent); }
+body.arcane .page-tabs .p-togglebutton { position: relative; padding: 10px 20px 11px; border-radius: 14px 14px 0 0 !important; color: var(--a-mist);
+  font: 400 14.5px var(--a-display); letter-spacing: 0.05em; background: linear-gradient(180deg, var(--a-glass-hi), transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--a-edge); }
+body.arcane .page-tabs .p-togglebutton:hover { color: var(--a-ink); background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold) 10%, var(--a-glass-hi)), transparent); }
+body.arcane .page-tabs .p-togglebutton.p-togglebutton-checked { color: var(--a-gold-hi);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold) 24%, transparent), color-mix(in srgb, var(--a-gold) 4%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px color-mix(in srgb, var(--a-gold) 55%, transparent), 0 -8px 22px -14px var(--a-gold); }
+body.arcane .page-tabs .p-togglebutton.p-togglebutton-checked::after { content: ''; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg);
+  background: var(--a-gold-hi); box-shadow: 0 0 10px var(--a-gold); }
+body.arcane .page-tabs .p-togglebutton .pi { color: var(--a-gold); }
+/* Phones: each tab as wide as its name, sliding sideways when they do not all fit (room above for the gem) */
+@media (max-width: 600px) {
+  body.arcane .p-selectbutton.page-tabs { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; padding-top: 6px; margin-top: -6px; }
+  body.arcane .p-selectbutton.page-tabs::-webkit-scrollbar { display: none; }
+  body.arcane .page-tabs .p-togglebutton { padding: 9px 14px 10px; font-size: 13.5px; letter-spacing: 0.03em; }
+  body.arcane .page-tabs .p-togglebutton-content { flex-direction: row; }
+}
 
 /* ---------- notices, windows, hints, fields and switches ---------- */
 body.arcane .p-toast-message { background: var(--a-glass-solid); border: 1px solid var(--a-edge); border-radius: 16px; box-shadow: inset 3px 0 0 var(--a-aether), var(--a-shadow); color: var(--a-ink); }
