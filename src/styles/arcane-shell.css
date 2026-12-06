@@ -75,25 +75,41 @@ body.arcane .bar { height: 10px; border-radius: 99px; background: var(--a-track)
 body.arcane .bar.thick { height: 14px; }
 body.arcane .bar > i { border-radius: 99px; position: relative; box-shadow: 0 0 10px -2px var(--c, var(--a-gold)); }
 body.arcane .bar > i::after { content: ''; position: absolute; inset: 1px 5px auto; height: 35%; border-radius: 99px; background: rgba(255, 255, 255, 0.45); }
+/* A soft light runs along every filled bar, as in the Arcano design */
+body.arcane .bar > i { overflow: hidden; }
+body.arcane .bar > i::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent); transform: translateX(-100%); animation: a-bar-shine 3.4s ease-in-out infinite; }
+@keyframes a-bar-shine { 60%, 100% { transform: translateX(100%); } }
+body.arcane.fx-reduced .bar > i::before, body.arcane.fx-minimal .bar > i::before { display: none; }
+@media (prefers-reduced-motion: reduce) { body.arcane .bar > i::before { display: none; } }
 
 /* ---------- tags: chips ---------- */
 body.arcane .tag { background: color-mix(in srgb, var(--a-ink) 7%, transparent); border-color: var(--a-edge); }
 body.arcane .tag.gold { color: var(--a-gold-hi); border-color: color-mix(in srgb, var(--a-gold) 40%, transparent); background: color-mix(in srgb, var(--a-gold) 12%, transparent); }
 
 /* ---------- the rail ---------- */
-body.arcane .sidebar { border-right: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
-  background: radial-gradient(120% 40% at 0 0, color-mix(in srgb, var(--a-arcane) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--a-glass-solid) 96%, var(--a-arcane)), color-mix(in srgb, var(--a-glass-solid) 92%, #000)); }
-/* A gilded edge that fades at both ends, with a gem halfway down */
+body.arcane .sidebar { background: var(--sidebar-bg); border-right: 1px solid var(--a-edge); backdrop-filter: blur(var(--a-blur)) saturate(1.4); -webkit-backdrop-filter: blur(var(--a-blur)) saturate(1.4); }
+/* A gilded edge that fades at both ends, with a gem halfway down; now and then a soft light runs down it */
+body.arcane .sidebar { border-right-color: transparent; }
 body.arcane .sidebar::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; pointer-events: none;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--a-gold) 45%, transparent) 20%, color-mix(in srgb, var(--a-gold) 45%, transparent) 80%, transparent); }
+  background: linear-gradient(180deg, transparent 0 40%, rgba(255, 240, 200, 0.95) 50%, transparent 60% 100%) 0 -100vh / 100% 200vh no-repeat,
+    linear-gradient(180deg, transparent, color-mix(in srgb, var(--a-gold) 45%, transparent) 20%, color-mix(in srgb, var(--a-gold) 45%, transparent) 80%, transparent);
+  animation: a-edge-run 9s ease-in-out infinite; }
 body.arcane .sidebar::before { content: ''; position: absolute; right: -4px; top: 50%; width: 8px; height: 8px; transform: rotate(45deg); z-index: 1; pointer-events: none;
-  background: var(--a-gold); box-shadow: 0 0 10px var(--a-gold); opacity: 0.8; }
+  background: linear-gradient(135deg, #fff3cf, var(--a-gold) 55%, #b9822c); box-shadow: 0 0 10px var(--a-gold); animation: a-gem-breathe 4.5s ease-in-out infinite; }
+@keyframes a-edge-run { 0%, 55% { background-position: 0 -100vh, 0 0; } 100% { background-position: 0 100vh, 0 0; } }
+@keyframes a-gem-breathe { 50% { box-shadow: 0 0 16px 1px var(--a-gold); filter: brightness(1.15); } }
 body.arcane .brand { position: relative; padding-bottom: 18px; margin-bottom: 4px; }
 body.arcane .brand::after { content: ''; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-gold) 50%, transparent), transparent); }
 body.arcane .brand-mark { border-radius: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); height: 50px; background: linear-gradient(180deg, #ffe7a8, #f0c46a 50%, #b9822c); box-shadow: none; filter: drop-shadow(0 0 12px rgba(240, 196, 106, 0.5)); }
 body.arcane .brand-name { background: linear-gradient(90deg, var(--a-ink), var(--a-gold), var(--a-ink)); background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: a-sheen 8s linear infinite; }
 @keyframes a-sheen { to { background-position: 200% 0; } }
+body.arcane .nav-item { border-radius: 12px; }
+body.arcane .nav-item.active { background: linear-gradient(90deg, color-mix(in srgb, var(--a-aether) 20%, transparent), color-mix(in srgb, var(--a-arcane) 6%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-aether) 30%, transparent); }
+body.arcane .nav-item.active::before { background: var(--a-aether); box-shadow: 0 0 10px var(--a-aether); }
+body.arcane .nav-icon { border-radius: 0; border: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); background: color-mix(in srgb, var(--a-ink) 8%, transparent); height: 31px; }
+body.arcane .nav-item.active .nav-icon { background: color-mix(in srgb, var(--a-aether) 22%, transparent); color: var(--a-aether); }
+body.arcane .nav-badge { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(180deg, #ffe7a8, #f0c46a); color: #2a1a05; }
+:root[data-theme="light"] body.arcane .nav-badge { background: linear-gradient(180deg, #ffe7a8, #f0c46a); color: #2a1a05; }
 
 /* ---------- the HUD ---------- */
 body.arcane .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--a-sky) 85%, transparent), transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 0; }
@@ -134,24 +150,29 @@ body.arcane .p-togglebutton.p-togglebutton-checked { color: var(--a-ink); backgr
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px color-mix(in srgb, var(--a-gold) 55%, transparent), 0 0 18px -8px var(--a-gold); }
 body.arcane .p-togglebutton-checked .p-togglebutton-content { background: transparent; box-shadow: none; color: inherit; }
 @media (max-width: 760px) { body.arcane .p-selectbutton { border-radius: 18px; } }
-/* Screen tabs as the tabs of a grimoire: plates standing on a gilded rule, the open one lit and crowned with a gem */
+/* Screen tabs as the tabs of a grimoire: frosted glass plates standing on a gilded rule, the open one lit and crowned with a gem */
 body.arcane .p-selectbutton.page-tabs { position: relative; background: none; border: 0; border-radius: 0; padding: 0 6px; gap: 6px; backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 20px; }
 body.arcane .p-selectbutton.page-tabs::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-gold) 50%, transparent) 12%, color-mix(in srgb, var(--a-gold) 50%, transparent) 88%, transparent); }
-body.arcane .page-tabs .p-togglebutton { position: relative; padding: 10px 20px 11px; border-radius: 14px 14px 0 0 !important; color: var(--a-mist);
-  font: 400 14.5px var(--a-display); letter-spacing: 0.05em; background: linear-gradient(180deg, var(--a-glass-hi), transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--a-edge); }
-body.arcane .page-tabs .p-togglebutton:hover { color: var(--a-ink); background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold) 10%, var(--a-glass-hi)), transparent); }
+body.arcane .page-tabs .p-togglebutton { position: relative; overflow: visible; padding: 10px 20px 11px; border-radius: 14px 14px 0 0 !important; color: var(--a-mist);
+  font: 400 14.5px var(--a-display); letter-spacing: 0.05em; background: linear-gradient(180deg, var(--a-glass-hi), color-mix(in srgb, var(--a-glass) 40%, transparent));
+  backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px var(--a-edge); transition: color 0.2s, background 0.25s, box-shadow 0.25s; }
+body.arcane .page-tabs .p-togglebutton:hover { color: var(--a-ink); background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold) 10%, var(--a-glass-hi)), transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px color-mix(in srgb, var(--a-gold) 25%, var(--a-edge)); }
 body.arcane .page-tabs .p-togglebutton.p-togglebutton-checked { color: var(--a-gold-hi);
   background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold) 24%, transparent), color-mix(in srgb, var(--a-gold) 4%, transparent));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px color-mix(in srgb, var(--a-gold) 55%, transparent), 0 -8px 22px -14px var(--a-gold); }
 body.arcane .page-tabs .p-togglebutton.p-togglebutton-checked::after { content: ''; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg);
-  background: var(--a-gold-hi); box-shadow: 0 0 10px var(--a-gold); }
+  background: linear-gradient(135deg, #fff3cf, var(--a-gold-hi) 50%, var(--a-gold)); box-shadow: 0 0 10px var(--a-gold); animation: a-gem-breathe 4.5s ease-in-out infinite, a-gem-in 0.35s ease-out; }
+@keyframes a-gem-in { from { opacity: 0; transform: translateX(-50%) rotate(45deg) scale(0.3); } }
 body.arcane .page-tabs .p-togglebutton .pi { color: var(--a-gold); }
-/* Phones: each tab as wide as its name, sliding sideways when they do not all fit (room above for the gem) */
+:root[data-theme="light"] body.arcane .page-tabs .p-togglebutton.p-togglebutton-checked { color: color-mix(in srgb, var(--a-gold) 55%, #3a2608); }
+/* Phones: screen tabs as wide as their names, sliding sideways when they do not all fit */
 @media (max-width: 600px) {
-  body.arcane .p-selectbutton.page-tabs { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; padding-top: 6px; margin-top: -6px; }
-  body.arcane .p-selectbutton.page-tabs::-webkit-scrollbar { display: none; }
+  body.arcane .p-selectbutton.page-tabs { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding-top: 6px; margin-top: -6px; }
   body.arcane .page-tabs .p-togglebutton { padding: 9px 14px 10px; font-size: 13.5px; letter-spacing: 0.03em; }
+  body.arcane .p-selectbutton.page-tabs::-webkit-scrollbar { display: none; }
   body.arcane .page-tabs .p-togglebutton-content { flex-direction: row; }
 }
 
@@ -166,12 +187,6 @@ body.arcane .p-dialog-title { font-family: var(--a-display); font-weight: 400; l
 body.arcane .p-dialog-mask { background: rgba(5, 4, 11, 0.6); backdrop-filter: blur(4px); }
 body.arcane .p-inputtext, body.arcane .p-select, body.arcane .p-inputnumber-input, body.arcane .p-textarea { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border-color: var(--a-edge); border-radius: 12px; color: var(--a-ink); }
 body.arcane .p-select-overlay, body.arcane .p-popover, body.arcane .p-menu { background: var(--a-glass-solid); border: 1px solid var(--a-edge); border-radius: 14px; color: var(--a-ink); box-shadow: var(--a-shadow); }
-/* Pop-ups and menus share the hints' gilded rim and the hairline across the top */
-body.arcane .p-popover, body.arcane .p-select-overlay { border-color: color-mix(in srgb, var(--a-gold) 35%, var(--a-edge)); border-radius: 16px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold) 7%, var(--a-glass-solid)), var(--a-glass-solid) 40%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 34px -18px var(--a-gold), var(--a-shadow); }
-body.arcane .p-popover .p-popover-content { position: relative; }
-body.arcane .p-popover .p-popover-content::before { content: ''; position: absolute; left: 16px; right: 16px; top: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--a-gold), transparent); opacity: 0.8; }
 body.arcane .p-popover::before, body.arcane .p-popover::after { display: none; }
 body.arcane .p-toggleswitch-slider { background: var(--a-track); border: 1px solid var(--a-edge); }
 body.arcane .p-toggleswitch-checked .p-toggleswitch-slider { background: color-mix(in srgb, var(--a-gold) 45%, var(--a-track)); border-color: color-mix(in srgb, var(--a-gold) 60%, transparent); }
@@ -185,6 +200,9 @@ body.arcane.fx-minimal .a-sky i { display: none; }
 body.arcane.fx-minimal .panel, body.arcane.fx-minimal .card, body.arcane.fx-minimal .banner, body.arcane.fx-minimal .sidebar, body.arcane.fx-minimal .chip, body.arcane.fx-minimal .hero-chip,
 body.arcane.fx-minimal .p-selectbutton, body.arcane.fx-minimal .group-head, body.arcane.fx-minimal .guild, body.arcane.fx-minimal .member, body.arcane.fx-minimal .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
 body.arcane.fx-minimal .panel, body.arcane.fx-minimal .card, body.arcane.fx-minimal .banner { background: var(--a-glass-solid); }
+body.arcane.fx-reduced .sidebar::after, body.arcane.fx-reduced .sidebar::before, body.arcane.fx-reduced .page-tabs .p-togglebutton-checked::after { animation: none; }
+body.arcane.fx-reduced .page-tabs .p-togglebutton, body.arcane.fx-minimal .page-tabs .p-togglebutton { backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) { body.arcane .sidebar::after, body.arcane .sidebar::before, body.arcane .page-tabs .p-togglebutton-checked::after { animation: none; } }
 body.arcane.fx-minimal *, body.arcane.fx-minimal *::before, body.arcane.fx-minimal *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 
 /* ---------- tabs (Tabs): the same glass rail, a gold underline that glows ---------- */

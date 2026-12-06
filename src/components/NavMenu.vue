@@ -87,12 +87,12 @@ function summary(s) {
   <nav class="nav">
     <section v-for="s in sections" :key="s.id" class="nav-sec" :class="{ folded: folded[s.id] }">
       <button class="nav-label" :aria-expanded="!folded[s.id]" @click="toggle(s.id)">
-        <span class="cap">{{ s.label || $t(s.key) }}</span>
+        <span class="grow">{{ s.label || $t(s.key) }}</span>
         <template v-if="folded[s.id]">
           <span v-if="summary(s).badge" class="nav-badge sm">{{ summary(s).badge }}</span>
           <span v-else-if="summary(s).pulse" class="pulse" />
         </template>
-        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        <i class="pi pi-angle-down chev" />
       </button>
       <div v-show="!folded[s.id]" class="nav-items">
         <template v-if="s.skills">
@@ -116,7 +116,7 @@ function summary(s) {
             <span v-if="i.pulse" class="pulse" />
           </router-link>
           <span v-if="s.closed.length" class="nav-closed" tabindex="0" v-tooltip.right="closedTip(s)">
-            <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg> {{ $t('unlocks.more', { n: s.closed.length }) }}
+            <i class="pi pi-lock" /> {{ $t('unlocks.more', { n: s.closed.length }) }}
           </span>
         </template>
       </div>
@@ -125,59 +125,29 @@ function summary(s) {
 </template>
 
 <style scoped>
-/* The rail as a game menu: chapters under an ornamented caption, each screen a hex socket and its
-   name, the screen in use a gold banner */
-.nav-sec + .nav-sec { margin-top: 6px; }
-.nav-label { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 4px 8px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--a-faint); text-align: start; }
-.nav-label::before, .nav-label::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-gold) 35%, transparent)); }
-.nav-label::after { background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold) 35%, transparent), transparent); }
-.nav-label::before { flex: 0 0 10px; }
-.cap { position: relative; padding-inline-start: 14px; font: 400 12px var(--a-display); letter-spacing: 0.22em; text-transform: uppercase; color: color-mix(in srgb, var(--a-gold) 70%, var(--a-mist)); white-space: nowrap; }
-.cap::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; transform: translateY(-50%) rotate(45deg); background: var(--a-gold); opacity: 0.7; }
-.nav-label:hover .cap { color: var(--a-gold-hi); }
-.chev { width: 14px; height: 14px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.nav-sec + .nav-sec { margin-top: 4px; }
+.nav-label { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 10px 6px; border: 0; background: none; cursor: pointer; font: inherit;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); text-align: start; }
+.nav-label:hover { color: var(--muted); }
+.chev { font-size: 11px; transition: transform 0.2s; }
 .folded .chev { transform: rotate(-90deg); }
-.nav-items { display: flex; flex-direction: column; gap: 2px; }
-
-.nav-item { position: relative; display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 4px 16px 4px 6px; color: var(--a-ink-2); text-decoration: none;
-  -webkit-tap-highlight-color: transparent; transition: color 0.18s, transform 0.18s; isolation: isolate; }
-.nav-item::after { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.2s;
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--a-ink) 8%, transparent), transparent); }
-.nav-item:hover { color: var(--a-ink); transform: translateX(2px); }
-.nav-item:hover::after { opacity: 1; }
-.nav-item:focus-visible { outline: 2px solid var(--a-aether); outline-offset: 1px; border-radius: 6px; }
-.nav-item.active { color: var(--a-gold-hi); transform: none; }
-.nav-item.active::after { opacity: 1; background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold) 26%, transparent), color-mix(in srgb, var(--a-gold) 8%, transparent) 70%, color-mix(in srgb, var(--a-gold) 18%, transparent)); }
-/* The banner's gold edge and the gem that marks it */
-.nav-item.active::before { content: ''; position: absolute; left: -9px; top: 50%; width: 8px; height: 8px; transform: translateY(-50%) rotate(45deg); background: var(--a-gold-hi);
-  box-shadow: 0 0 10px var(--a-gold); }
-
-/* The hex socket: a rim of metal around a dark well, lit when hovered and gold when in use */
-.nav-icon { position: relative; width: 32px; height: 36px; flex-shrink: 0; display: grid; place-items: center; color: var(--a-gold);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, color-mix(in srgb, var(--a-ink) 28%, transparent), color-mix(in srgb, var(--a-ink) 6%, transparent)); }
-.nav-icon::before { content: ''; position: absolute; inset: 1.5px; clip-path: inherit; background: linear-gradient(170deg, var(--a-glass-solid), color-mix(in srgb, var(--a-glass-solid) 80%, #000)); }
-.nav-icon :deep(svg) { position: relative; }
-.nav-item:hover .nav-icon { background: linear-gradient(160deg, color-mix(in srgb, var(--a-gold) 55%, transparent), color-mix(in srgb, var(--a-gold) 12%, transparent)); }
-.nav-item.active .nav-icon { background: linear-gradient(160deg, #ffe7a8, #c68a2a); color: var(--a-gold-hi); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--a-gold) 60%, transparent)); }
-.nav-item.active .nav-icon::before { background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--a-gold) 30%, var(--a-glass-solid)), var(--a-glass-solid)); }
+.nav-items { display: flex; flex-direction: column; gap: 1px; }
+.nav-item { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; color: var(--ink-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s, color 0.18s; }
+.nav-item:hover { background: var(--tint-2); color: var(--ink); }
+.nav-item.active { background: linear-gradient(90deg, rgba(226, 182, 90, 0.15), rgba(226, 182, 90, 0.02)); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(226, 182, 90, 0.18); }
+.nav-item.active::before { content: ''; position: absolute; inset-inline-start: -12px; top: 7px; bottom: 7px; width: 3px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--gold-grad); }
+.nav-item.festive .nav-icon { color: var(--on-gold); background: var(--gold-grad); border-color: transparent; }
+.nav-icon { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: var(--tint-2); border: 1px solid var(--line); color: var(--gold); }
 .nav-icon.skill { color: var(--c); }
-.nav-item.festive .nav-icon { background: linear-gradient(160deg, #ffe7a8, #c68a2a); }
-
-.nav-name { font-weight: 600; font-size: 14.5px; letter-spacing: 0.01em; }
-.nav-item.active .nav-name { font-weight: 700; }
-.nav-lvl { font: 400 13px var(--a-display); color: var(--a-mist); font-variant-numeric: tabular-nums; }
-.nav-item.active .nav-lvl { color: var(--a-gold-hi); }
-.nav-badge { font-size: 11px; font-weight: 800; min-width: 22px; height: 20px; padding: 0 7px; display: grid; place-items: center; color: #2a1a05;
-  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%); background: linear-gradient(180deg, #ffe7a8, #f0c46a 55%, #c68a2a); }
-.nav-badge.sm { min-width: 19px; height: 17px; font-size: 10.5px; padding: 0 5px; }
-.nav-new { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 8px; color: #2a1a05;
-  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%); background: linear-gradient(180deg, #ffe7a8, #f0c46a 55%, #c68a2a); }
-.nav-closed { display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px 14px; font-size: 12.5px; color: var(--a-faint); cursor: help; width: fit-content; }
-.lock { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--a-gold); flex-shrink: 0; animation: pulse 1.6s infinite; }
+.nav-name { font-weight: 500; font-size: 14px; }
+.nav-lvl { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav-badge { font-size: 11px; font-weight: 800; min-width: 19px; height: 19px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); }
+.nav-new { font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; color: var(--on-gold); background: var(--gold-grad); }
+.nav-closed { display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px 14px; font-size: 12.5px; color: var(--faint); cursor: help; width: fit-content; }
+.nav-closed .pi { font-size: 11px; }
+.nav-badge.sm { min-width: 17px; height: 17px; font-size: 10.5px; letter-spacing: 0; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; animation: pulse 1.6s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(226, 182, 90, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(226, 182, 90, 0); } 100% { box-shadow: 0 0 0 0 rgba(226, 182, 90, 0); } }
-.bar.thin { height: 3px; }
-:global(body.fx-minimal) .pulse { animation: none; }
-@media (pointer: coarse) { .nav-item { min-height: 48px; } .nav-label { padding-block: 16px 10px; } }
+@media (pointer: coarse) { .nav-item { padding: 9px 10px; } .nav-icon { width: 34px; height: 34px; } .nav-label { padding-block: 14px 8px; } }
 </style>

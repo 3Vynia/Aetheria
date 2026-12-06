@@ -89,24 +89,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .plate { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px; border-radius: 16px; cursor: pointer; text-align: start;
   color: var(--a-ink); font: inherit; background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border: 1px solid var(--a-edge);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s; -webkit-tap-highlight-color: transparent; }
-.plate::before { content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-gold) 50%, transparent), transparent); opacity: 0; transition: opacity 0.2s; }
 .plate:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--a-gold) 40%, var(--a-edge)); }
-.plate:hover::before, .plate.on::before { opacity: 1; }
 .plate:focus-visible { outline: 2px solid var(--a-aether); outline-offset: 2px; }
-.plate.on { border-color: var(--a-gold); background: linear-gradient(150deg, color-mix(in srgb, var(--a-gold) 14%, var(--a-glass-hi)), var(--a-glass));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-gold) 60%, transparent), 0 0 28px -12px var(--a-gold); }
+.plate.on { border-color: color-mix(in srgb, var(--a-gold) 60%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--a-gold) 12%, var(--a-glass-hi)), var(--a-glass)); }
 .crest { width: 40px; height: 46px; display: grid; place-items: center; flex-shrink: 0; color: var(--a-gold);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: color-mix(in srgb, var(--a-gold) 16%, transparent); }
+  clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); background: color-mix(in srgb, var(--a-ink) 8%, transparent); }
+.plate.on .crest { background: color-mix(in srgb, var(--a-gold) 20%, transparent); }
 .crest.sm { width: 30px; height: 34px; }
 .plate.hot .crest { animation: s-glow 2.4s ease-in-out infinite; }
 @keyframes s-glow { 50% { background: color-mix(in srgb, var(--a-gold) 34%, transparent); box-shadow: inset 0 0 12px color-mix(in srgb, var(--a-gold) 40%, transparent); } }
 :global(body.fx-reduced) .plate.hot .crest, :global(body.fx-minimal) .plate.hot .crest { animation: none; background: color-mix(in srgb, var(--a-gold) 28%, transparent); }
 .txt { display: grid; gap: 2px; min-width: 0; }
-.txt b { font: 400 15px var(--a-display); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txt b { font: 700 15px var(--a-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .txt small { color: var(--a-mist); font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .plate.hot small { color: var(--a-gold-hi); }
 .pip { position: absolute; top: -7px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center;
-  font: 800 12px var(--a-font); color: var(--a-on-gold); background: linear-gradient(180deg, #ffe7a8, #f0c46a); box-shadow: 0 0 14px -2px var(--a-gold); }
+  font: 800 12px var(--a-font); color: var(--a-on-gold); background: linear-gradient(180deg, #ffe7a8, #f0c46a); }
 
 /* ---------- main and side ---------- */
 .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -115,10 +113,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .split .main :deep(.two-col) { grid-template-columns: minmax(0, 1fr); }
 .main { min-width: 0; }
 .side { position: sticky; top: 16px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; border-radius: 20px; overflow: hidden;
-  background: var(--a-glass-solid); border: 1px solid color-mix(in srgb, var(--a-gold) 35%, var(--a-edge)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 40px -20px var(--a-gold), var(--a-shadow); }
-.side header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--a-edge); flex-shrink: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold) 14%, transparent), transparent); }
-.side header b { flex: 1; min-width: 0; font: 400 17px var(--a-display); letter-spacing: 0.03em; }
+  background: var(--a-glass-solid); border: 1px solid var(--a-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), var(--a-shadow); }
+/* The same gold filigree as the banner of each screen, in the panel's corner */
+.side::before { content: ''; position: absolute; top: 6px; left: 6px; width: 34px; height: 34px; pointer-events: none; opacity: 0.7;
+  background: no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23f0c46a' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 22V8q0-6 6-6h14M2 14q8 0 8-8M6 30q-2-12 10-24M30 6Q18 4 6 16'/%3E%3C/svg%3E"); }
+.side header { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 22px; border-bottom: 1px solid var(--a-edge); flex-shrink: 0; }
+.side header b { flex: 1; min-width: 0; font: 700 12px var(--a-font); letter-spacing: 0.22em; text-transform: uppercase; color: var(--a-mist); }
 .x { flex-shrink: 0; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--a-edge); border-radius: 50%; background: var(--a-glass-hi); color: var(--a-ink); cursor: pointer; }
 .x:hover { border-color: var(--a-gold); color: var(--a-gold-hi); }
 .stroke { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -135,8 +135,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   font: 700 14px var(--a-font); cursor: pointer; white-space: nowrap; }
 .back:hover { border-color: var(--a-gold); color: var(--a-ink); }
 .back .gi { color: var(--a-gold); }
-.rule { flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold) 40%, transparent), transparent); }
-.here { display: inline-flex; align-items: center; gap: 6px; color: var(--a-gold-hi); font: 400 15px var(--a-display); letter-spacing: 0.03em; white-space: nowrap; }
+.rule { flex: 1; height: 1px; background: var(--a-edge); }
+.here { display: inline-flex; align-items: center; gap: 6px; color: var(--a-mist); font: 700 12px var(--a-font); letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+.here .gi { color: var(--a-gold); }
 .stage { animation: s-in 0.22s ease-out; }
 @keyframes s-in { from { opacity: 0; transform: translateY(6px); } }
 
