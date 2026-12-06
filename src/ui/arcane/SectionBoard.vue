@@ -98,7 +98,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .crest.sm { width: 30px; height: 34px; }
 .plate.hot .crest { animation: s-glow 2.4s ease-in-out infinite; }
 @keyframes s-glow { 50% { background: color-mix(in srgb, var(--a-gold) 34%, transparent); box-shadow: inset 0 0 12px color-mix(in srgb, var(--a-gold) 40%, transparent); } }
-:global(body.fx-reduced) .plate.hot .crest, :global(body.fx-minimal) .plate.hot .crest { animation: none; background: color-mix(in srgb, var(--a-gold) 28%, transparent); }
+:global(body.fx-minimal) .plate.hot .crest { animation: none; background: color-mix(in srgb, var(--a-gold) 28%, transparent); }
 .txt { display: grid; gap: 2px; min-width: 0; }
 .txt b { font: 700 15px var(--a-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .txt small { color: var(--a-mist); font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

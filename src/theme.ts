@@ -34,8 +34,8 @@ export function setTheme(v: string): void {
 media?.addEventListener?.('change', () => { if (themePref.value === 'system') applyTheme() })
 
 /* ================= the arcane look and its effects ================= */
-// How much the arcane look moves and blurs, per device: full, reduced (nothing that moves all the time)
-// or minimal (no blur either). Phones and small machines start reduced
+// How much the arcane look blurs and moves, per device: full, reduced (no glass blur, the costly part without a
+// graphics card, but everything still moves) or minimal (no blur and nothing moving). Phones and small machines start reduced
 const FX_KEY = 'aetheria-fx'
 export const FX_LEVELS = ['full', 'reduced', 'minimal'] as const
 export type FxLevel = typeof FX_LEVELS[number]
@@ -47,7 +47,8 @@ const chosenFx = (): FxLevel | null => { try { const v = localStorage.getItem(FX
 function storedFx(): FxLevel {
   const v = chosenFx()
   if (v) return v
-  try { if (localStorage.getItem(FX_AUTO_KEY) === 'minimal') return 'minimal' } catch { /* storage unavailable */ }
+  // A device the game lowered by itself gets reduced (older versions stored minimal there)
+  try { if (localStorage.getItem(FX_AUTO_KEY)) return 'reduced' } catch { /* storage unavailable */ }
   return lowEnd() ? 'reduced' : 'full'
 }
 export const fxPref = ref<FxLevel>(storedFx())
@@ -65,10 +66,10 @@ export function setFx(v: string): void {
 
 /* Frosted glass is cheap with a graphics card and very costly without one (common on Linux, and in browsers drawing
    in software). Until the player picks a level, the game counts its frames for a few seconds after it starts:
-   when it cannot hold FX_MIN_FPS, the effects drop to minimal, the device is remembered and onLowered is called */
+   when it cannot hold FX_MIN_FPS, the glass blur goes (reduced), the device is remembered and onLowered is called */
 const FX_MIN_FPS = 40
 export function watchFx(onLowered?: () => void): void {
-  if (chosenFx() || fxPref.value === 'minimal' || typeof requestAnimationFrame !== 'function') return
+  if (chosenFx() || fxPref.value !== 'full' || typeof requestAnimationFrame !== 'function') return
   setTimeout(() => {
     if (document.hidden) return
     let frames = 0, away = false
@@ -81,8 +82,8 @@ export function watchFx(onLowered?: () => void): void {
       document.removeEventListener('visibilitychange', leave)
       const fps = frames / ((now - t0) / 1000)
       if (away || fps >= FX_MIN_FPS || chosenFx() || document.hidden) return
-      fxPref.value = 'minimal'
-      try { localStorage.setItem(FX_AUTO_KEY, 'minimal') } catch { /* storage unavailable */ }
+      fxPref.value = 'reduced'
+      try { localStorage.setItem(FX_AUTO_KEY, 'reduced') } catch { /* storage unavailable */ }
       applyLook()
       onLowered?.()
     }

@@ -1473,7 +1473,7 @@ export default { board: { close: "Close" }, guide: { whatNow: "What now?", nextS
     },
   },
 
-  settings: { fxAuto: "The game was running slowly on this device, so I lowered the visual effects. You can raise them again in Settings.", fxLevels: { full: "Full", reduced: "Reduced", minimal: "Minimal" }, fxHint: "Reduced stops what moves all the time; minimal also drops the glass blur, the lightest for slow devices.", fx: "Visual effects", translations: 'Translations', translationsThanks: 'Translated by players of Aetheria. Thank you!',
+  settings: { fxAuto: "The game was running slowly on this device, so I lowered the visual effects. You can raise them again in Settings.", fxLevels: { full: "Full", reduced: "Reduced", minimal: "Minimal" }, fxHint: "Reduced drops the glass blur, the heaviest part on slow devices, and keeps everything moving; minimal also stops what moves.", fx: "Visual effects", translations: 'Translations', translationsThanks: 'Translated by players of Aetheria. Thank you!',
     sectionsLabel: "Settings sections",
     offlineSummary: "Welcome-back summary",
     offlineSummaryHint: "When you come back, show what your hero did while you were away.",

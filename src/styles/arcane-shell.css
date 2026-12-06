@@ -79,7 +79,7 @@ body.arcane .bar > i::after { content: ''; position: absolute; inset: 1px 5px au
 body.arcane .bar > i { overflow: hidden; }
 body.arcane .bar > i::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent); transform: translateX(-100%); animation: a-bar-shine 3.4s ease-in-out infinite; }
 @keyframes a-bar-shine { 60%, 100% { transform: translateX(100%); } }
-body.arcane.fx-reduced .bar > i::before, body.arcane.fx-minimal .bar > i::before { display: none; }
+body.arcane.fx-minimal .bar > i::before { display: none; }
 @media (prefers-reduced-motion: reduce) { body.arcane .bar > i::before { display: none; } }
 
 /* ---------- tags: chips ---------- */
@@ -197,12 +197,11 @@ body.arcane .p-toggleswitch-checked .p-toggleswitch-handle { background: radial-
 body.arcane .p-drawer { background: var(--a-glass-solid); border-color: var(--a-edge); }
 
 /* ---------- effects ---------- */
-body.arcane.fx-reduced .brand-name, body.arcane.fx-reduced .a-sky i { animation: none; }
+body.arcane.fx-minimal .brand-name, body.arcane.fx-minimal .a-sky i { animation: none; }
 body.arcane.fx-minimal .a-sky i { display: none; }
-body.arcane.fx-minimal .panel, body.arcane.fx-minimal .card, body.arcane.fx-minimal .banner, body.arcane.fx-minimal .sidebar, body.arcane.fx-minimal .chip, body.arcane.fx-minimal .hero-chip,
-body.arcane.fx-minimal .p-selectbutton, body.arcane.fx-minimal .group-head, body.arcane.fx-minimal .guild, body.arcane.fx-minimal .member, body.arcane.fx-minimal .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+:is(body.arcane.fx-reduced, body.arcane.fx-minimal) :is(.panel, .card, .banner, .sidebar, .chip, .hero-chip, .p-selectbutton, .group-head, .guild, .member, .topbar, .bottom-nav, .p-togglebutton, .p-button, .p-dialog, .p-popover, .p-menu, .p-tooltip-text) { backdrop-filter: none; -webkit-backdrop-filter: none; }
 body.arcane.fx-minimal .panel, body.arcane.fx-minimal .card, body.arcane.fx-minimal .banner { background: var(--a-glass-solid); }
-body.arcane.fx-reduced .sidebar::after, body.arcane.fx-reduced .sidebar::before, body.arcane.fx-reduced .page-tabs .p-togglebutton-checked::after { animation: none; }
+body.arcane.fx-minimal .sidebar::after, body.arcane.fx-minimal .sidebar::before, body.arcane.fx-minimal .page-tabs .p-togglebutton-checked::after { animation: none; }
 body.arcane.fx-reduced .page-tabs .p-togglebutton, body.arcane.fx-minimal .page-tabs .p-togglebutton { backdrop-filter: none; -webkit-backdrop-filter: none; }
 @media (prefers-reduced-motion: reduce) { body.arcane .sidebar::after, body.arcane .sidebar::before, body.arcane .page-tabs .p-togglebutton-checked::after { animation: none; } }
 body.arcane.fx-minimal *, body.arcane.fx-minimal *::before, body.arcane.fx-minimal *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
@@ -246,4 +245,4 @@ body.arcane .card.action.locked { filter: none; background: var(--a-track); bord
 body.arcane .card.action.locked > * { opacity: 0.55; }
 body.arcane .card.action.locked::after { content: ''; position: absolute; top: 10px; right: 10px; width: 26px; height: 29px; opacity: 1; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
   background: no-repeat center / 13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f0c46a'%3E%3Cpath d='M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z'/%3E%3C/svg%3E"), var(--a-glass-solid); }
-body.arcane.fx-reduced .card.action.active::after { animation: none; }
+body.arcane.fx-minimal .card.action.active::after { animation: none; }

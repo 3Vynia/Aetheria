@@ -103,9 +103,9 @@
   border: 1px solid var(--a-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--a-shadow); }
 .arcane :focus-visible { outline: 2px solid var(--a-aether); outline-offset: 2px; }
 
-/* Effects: reduced stops what moves all the time, minimal also drops the blur */
-.arcane.fx-reduced .a-sky i, .arcane.fx-reduced .a-glint::after { animation: none; }
+/* Effects: reduced drops the glass blur (costly without a graphics card), minimal also stops what moves */
+.arcane.fx-minimal .a-sky i, .arcane.fx-minimal .a-glint::after { animation: none; }
 .arcane.fx-minimal .a-sky i { display: none; }
-.arcane.fx-minimal .a-glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--a-glass-solid); }
+.arcane:is(.fx-reduced, .fx-minimal) .a-glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--a-glass-solid); }
 .arcane.fx-minimal *, .arcane.fx-minimal *::before, .arcane.fx-minimal *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .arcane *, .arcane *::before, .arcane *::after, .a-sky i { animation: none !important; transition: none !important; } }
