@@ -2,14 +2,9 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import Tabs from '../ui/arcane/compat/Tabs.vue'
-import TabList from '../ui/arcane/compat/TabList.vue'
-import Tab from '../ui/arcane/compat/Tab.vue'
-import TabPanels from '../ui/arcane/compat/TabPanels.vue'
-import TabPanel from '../ui/arcane/compat/TabPanel.vue'
+import SectionBoard from '../ui/arcane/SectionBoard.vue'
 import Button from '../ui/arcane/compat/Button.vue'
 import Select from '../ui/arcane/compat/Select.vue'
-import Badge from '../ui/arcane/compat/Badge.vue'
 import { useConfirm } from '../ui/arcane/compat/confirm'
 import { G, state } from '../game/engine.js'
 import { ITEMS } from '../game/data/items.js'
@@ -41,7 +36,9 @@ const confirm = useConfirm()
 // The tracker can ask for a tab in the address (?tab=orders)
 const route = useRoute()
 const TABS = ['staff', 'expeditions', 'orders', 'bar', 'games']
-const tab = ref(TABS.includes(route.query.tab) ? route.query.tab : 'staff')
+// The staff are the main part; the rest are plates that open beside it or in its place
+const opened = q => (TABS.includes(q) && q !== 'staff' ? q : null)
+const tab = ref(opened(route.query.tab))
 // The game tables, by kind, and the one open
 const TABLES = [
   { id: 'cards', icon: 'crown', kind: 'chance' }, { id: 'dice', icon: 'perspective-dice-six-faces-random', kind: 'chance' },
@@ -57,7 +54,7 @@ const tablePlayed = id => (id === 'dice' ? state.tavern.dice?.played || 0 : stat
 const TABLE_STORE = 'aetheria-tavern-table'
 const table = ref((() => { try { const v = localStorage.getItem(TABLE_STORE); return TABLES.some(g => g.id === v) ? v : 'cards' } catch { return 'cards' } })())
 watch(table, v => { try { localStorage.setItem(TABLE_STORE, v) } catch { /* storage unavailable */ } })
-watch(() => route.query.tab, v => { if (TABS.includes(v)) tab.value = v })
+watch(() => route.query.tab, v => { if (TABS.includes(v)) tab.value = opened(v) })
 const now = ref(Date.now())
 let timer
 onMounted(() => {
@@ -149,6 +146,21 @@ const expName = id => EXPEDITIONS.find(e => e.id === id)?.name || id
 // The expedition tab shows a count of crews out
 const tripsOut = computed(() => t.value.trips?.length || 0)
 const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o.item) >= o.qty).length)
+const sections = computed(() => {
+  void now.value
+  const left = t.value.orders.filter(o => !o.done).length
+  const waiting = (t.value.patrons || []).filter(p => p.until > Date.now()).length, serve = G.patronsReady()
+  return [
+    { id: 'expeditions', icon: 'compass', label: $tr('tavern.tabs.expeditions'), wide: true, badge: tripsOut.value || null,
+      status: tripsOut.value ? $tr('tavern.plates.trips', { n: tripsOut.value }) : $tr('tavern.plates.noTrips') },
+    { id: 'orders', icon: 'scroll-unfurled', label: $tr('tavern.tabs.orders'), wide: true, badge: readyOrders.value || null, hot: readyOrders.value > 0,
+      status: readyOrders.value ? $tr('tavern.plates.ordersReady', { n: readyOrders.value }) : left ? $tr('tavern.plates.ordersLeft', { n: left }) : $tr('tavern.plates.ordersDone') },
+    { id: 'bar', icon: 'beer-stein', label: $tr('tavern.tabs.bar'), wide: true, badge: serve || null, hot: serve > 0,
+      status: waiting ? $tr('tavern.plates.patrons', { n: waiting }) : $tr('tavern.plates.quiet') },
+    { id: 'games', icon: 'rolling-dices', label: $tr('tavern.tabs.games'), wide: true,
+      status: $tr('tavern.plates.table', { name: $tr(`tavern.tables.${table.value}`) }) },
+  ]
+})
 </script>
 
 <template>
@@ -183,17 +195,9 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
     <KeeperTalk />
     <TavernStranger />
 
-    <Tabs v-model:value="tab" style="margin-top:18px">
-      <TabList>
-        <Tab value="staff">{{ $t('tavern.tabs.staff') }}</Tab>
-        <Tab value="expeditions">{{ $t('tavern.tabs.expeditions') }} <Badge v-if="tripsOut" :value="tripsOut" size="small" severity="secondary" style="margin-inline-start:6px" /></Tab>
-        <Tab value="orders">{{ $t('tavern.tabs.orders') }} <Badge v-if="readyOrders" :value="readyOrders" size="small" style="margin-inline-start:6px" /></Tab>
-        <Tab value="bar">{{ $t('tavern.tabs.bar') }}</Tab>
-        <Tab value="games">{{ $t('tavern.tabs.games') }}</Tab>
-      </TabList>
-      <TabPanels style="background:transparent;padding:18px 0 0">
+    <SectionBoard v-model="tab" :sections="sections" :mainLabel="$t('tavern.tabs.staff')" mainIcon="person">
         <!-- STAFF -->
-        <TabPanel value="staff">
+        <template #main>
           <div class="row wrap staff-head">
             <div class="section-title grow" style="margin:0">{{ $t('tavern.yourStaff') }} <HelpTip k="sections.staff" /></div>
             <div v-if="t.workers.length" class="staff-sum" role="list" :aria-label="$t('tavern.summary')">
@@ -277,15 +281,15 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
               <Button :label="$t('tavern.hire')" icon="pi pi-user-plus" size="small" fluid :disabled="G.freeSlots() <= 0 || state.gold < G.hireFee(c)" @click="hire(i)" />
             </div>
           </div>
-        </TabPanel>
+        </template>
 
         <!-- EXPEDITIONS -->
-        <TabPanel value="expeditions">
+        <template #expeditions>
           <ExpeditionsPanel :now="now" />
-        </TabPanel>
+        </template>
 
         <!-- ORDERS -->
-        <TabPanel value="orders">
+        <template #orders>
           <p class="intro">{{ $t('tavern.ordersIntro', { n: t.orders.length, time: fmtTime(nextDay) }) }}</p>
           <div class="grid-wide" data-focus="orders">
             <div v-for="(o, i) in t.orders" :key="i + o.item" class="card" :class="{ done: o.done }">
@@ -310,10 +314,10 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
               <div v-else class="small ok-text" style="margin-top:12px">{{ $t('tavern.deliveredShort') }}</div>
             </div>
           </div>
-        </TabPanel>
+        </template>
 
         <!-- BAR -->
-        <TabPanel value="bar">
+        <template #bar>
           <div class="row" style="margin-bottom:12px">
             <div class="section-title grow" style="margin:0">{{ $t('tavern.patrons') }} <HelpTip k="sections.patrons" /></div>
             <span class="tag gold" v-tooltip.top="$t('tavern.repTip', { v: repBonus })"><GameIcon name="laurel-crown" :size="12" /> {{ $t('tavern.rep', { n: repLevel, v: repBonus }) }}</span>
@@ -373,10 +377,10 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
               <p class="small faint" style="margin-bottom:0">{{ $t('tavern.tokensHint') }}</p>
             </div>
           </div>
-        </TabPanel>
+        </template>
 
         <!-- GAMES -->
-        <TabPanel value="games">
+        <template #games>
           <!-- The tables: one game at a time, the last one chosen remembered on this device -->
           <div class="tables" role="tablist" :aria-label="$t('tavern.tabs.games')">
             <div v-for="k in KINDS" :key="k" class="table-group">
@@ -406,9 +410,8 @@ const readyOrders = computed(() => t.value.orders.filter(o => !o.done && G.qty(o
             <BardsGame v-else-if="table === 'bards'" />
             <RunesGame v-else />
           </div>
-        </TabPanel>
-      </TabPanels>
-    </Tabs>
+        </template>
+    </SectionBoard>
   </div>
 </template>
 

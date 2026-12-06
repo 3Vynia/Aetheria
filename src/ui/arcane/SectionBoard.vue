@@ -48,7 +48,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div v-if="cur && cur.wide" class="stage">
       <div class="back-row">
         <button type="button" class="back" @click="close">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          <svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           <GameIcon v-if="mainIcon" :name="mainIcon" :size="16" />
           {{ mainLabel }}
         </button>
@@ -68,7 +68,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               <span class="crest sm"><GameIcon :name="cur.icon" :size="18" /></span>
               <b>{{ cur.label }}</b>
               <button type="button" class="x" :aria-label="$t('board.close')" @click="close">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                <svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </header>
             <div class="side-body"><slot :name="cur.id" /></div>
@@ -119,7 +119,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .side header b { flex: 1; min-width: 0; font: 400 17px var(--a-display); letter-spacing: 0.03em; }
 .x { flex-shrink: 0; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--a-edge); border-radius: 50%; background: var(--a-glass-hi); color: var(--a-ink); cursor: pointer; }
 .x:hover { border-color: var(--a-gold); color: var(--a-gold-hi); }
-.x svg, .back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.stroke { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .side-body { padding: 14px; overflow-y: auto; overscroll-behavior: contain; min-width: 0; }
 /* What goes in a side section was made for the whole width: one column there */
 .side-body :deep(.two-col), .side-body :deep(.grid-wide), .side-body :deep(.grid-cards) { grid-template-columns: minmax(0, 1fr); }
@@ -132,6 +132,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .back { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 999px; border: 1px solid var(--a-edge); background: var(--a-glass); color: var(--a-ink-2);
   font: 700 14px var(--a-font); cursor: pointer; white-space: nowrap; }
 .back:hover { border-color: var(--a-gold); color: var(--a-ink); }
+.back .gi { color: var(--a-gold); }
 .rule { flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold) 40%, transparent), transparent); }
 .here { display: inline-flex; align-items: center; gap: 6px; color: var(--a-gold-hi); font: 400 15px var(--a-display); letter-spacing: 0.03em; white-space: nowrap; }
 .stage { animation: s-in 0.22s ease-out; }
