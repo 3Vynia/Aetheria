@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from '../ui/arcane/compat/Button.vue'
-import SelectButton from '../ui/arcane/compat/SelectButton.vue'
+import SectionBoard from '../ui/arcane/SectionBoard.vue'
 import { G, state } from '../game/engine.js'
 import { ACTS, CHAPTERS, CHARACTERS, MEMORIES, talksFor } from '../game/data/journal.js'
 import { RACES } from '../game/data/races.js'
@@ -13,8 +13,8 @@ import SpokenText from '../components/SpokenText.vue'
 import VoiceNote from '../components/VoiceNote.vue'
 
 const { t } = useI18n()
-const tab = ref('story')
-const tabs = computed(() => ['story', 'people', 'memories'].map(v => ({ value: v, label: t(`journal.tabs.${v}`) })))
+// The story is the main part; the people met and the memories of past lives are plates beside it
+const tab = ref(null)
 
 const names = computed(() => G.journalNames())
 const j = computed(() => state.journal)
@@ -23,6 +23,16 @@ const chaptersOf = act => CHAPTERS.filter(c => c.act === act)
 const unlockedCount = computed(() => CHAPTERS.filter(c => G.chapterUnlocked(c.id)).length + MEMORIES.filter(m => G.memoryUnlocked(m)).length)
 const total = CHAPTERS.length + MEMORIES.length
 const unread = computed(() => G.journalUnread())
+const sections = computed(() => {
+  const met = CHARACTERS.filter(p => G.chapterUnlocked(p.met)), talk = met.filter(p => canTalk(p)).length
+  const mems = MEMORIES.filter(m => G.memoryUnlocked(m)), newMems = mems.filter(m => isNew(m.id)).length
+  return [
+    { id: 'people', icon: 'person', label: t('journal.tabs.people'), wide: true, badge: talk || null, hot: talk > 0,
+      status: t('journal.plates.people', { n: met.length, total: CHARACTERS.length }) },
+    { id: 'memories', icon: 'ankh', label: t('journal.tabs.memories'), wide: true, badge: newMems || null, hot: newMems > 0,
+      status: t('journal.plates.memories', { n: mems.length, total: MEMORIES.length }) },
+  ]
+})
 
 // One page is open at a time; opening it marks it as read. A page read for the first time is told
 // aloud by the narrator; one read before simply shows
@@ -78,10 +88,9 @@ function readAll() {
       <div class="bar thick" style="margin-top:14px"><i :style="{ width: (unlockedCount / total) * 100 + '%' }" /></div>
     </div>
 
-    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" style="margin-bottom:18px" />
-
+    <SectionBoard v-model="tab" :sections="sections" :mainLabel="$t('journal.tabs.story')" mainIcon="scroll-unfurled">
     <!-- The story, act by act -->
-    <template v-if="tab === 'story'">
+    <template #main>
       <section v-for="a in ACTS" :key="a.id" class="act">
         <div class="section-title"><GameIcon :name="a.icon" :size="15" /> {{ $t(`journal.acts.${a.id}`) }}</div>
         <p v-if="a.soon" class="soon small faint">{{ $t('journal.soon') }}</p>
@@ -108,7 +117,7 @@ function readAll() {
     </template>
 
     <!-- The people met along the way -->
-    <template v-else-if="tab === 'people'">
+    <template #people>
       <div class="grid-wide">
         <div v-for="p in CHARACTERS" :key="p.id" class="card person" :class="{ unknown: !G.chapterUnlocked(p.met) }" :style="{ '--c': p.tint }">
           <div class="row">
@@ -160,7 +169,7 @@ function readAll() {
     </template>
 
     <!-- Memories of past lives, one per ascension -->
-    <template v-else>
+    <template #memories>
       <p class="intro">{{ $t('journal.memoriesIntro') }}</p>
       <div v-for="m in MEMORIES" :key="m.id" class="page" :class="{ locked: !G.memoryUnlocked(m), open: open === m.id }">
         <button v-if="G.memoryUnlocked(m)" class="page-head" :aria-expanded="open === m.id" @click="toggle(m.id)">
@@ -182,6 +191,7 @@ function readAll() {
         </div>
       </div>
     </template>
+    </SectionBoard>
   </div>
 </template>
 

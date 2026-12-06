@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Button from '../ui/arcane/compat/Button.vue'
-import SelectButton from '../ui/arcane/compat/SelectButton.vue'
+import SectionBoard from '../ui/arcane/SectionBoard.vue'
 import Select from '../ui/arcane/compat/Select.vue'
 import { useConfirm } from '../ui/arcane/compat/confirm'
 import { G, state } from '../game/engine.js'
@@ -28,9 +28,22 @@ const router = useRouter()
 const confirm = useConfirm()
 const asc = computed(() => state.ascension)
 const preview = computed(() => G.shardsForAscension())
-// The screen's tabs; the tree first for anyone who has points to spend
-const tab = ref('rebirth')
-const tabs = computed(() => ['rebirth', 'tree', 'gems', 'paths', 'lives'].map(v => ({ value: v, label: t(`ascension.tabs.${v}`) })))
+// Rebirth is the main part; the tree, the gems, the ascendancy and past lives are plates around it
+const tab = ref(null)
+const sections = computed(() => {
+  const a = asc.value
+  void a.rev
+  const free = a.gems.filter(g => !G.socketOf(g.id)).length
+  const path = G.ascendancy(), nodes = G.ascPoints() - G.ascNodesTaken()
+  return [
+    { id: 'tree', icon: 'oak', label: t('ascension.tabs.tree'), wide: true, status: t('ascension.shards', { n: fmt(a.shards) }) },
+    { id: 'gems', icon: 'crystal-growth', label: t('ascension.tabs.gems'), wide: true, badge: free || null,
+      status: a.gems.length ? t('ascension.plates.gems', { n: a.gems.length, free }) : t('ascension.plates.noGems') },
+    { id: 'paths', icon: 'laurel-crown', label: t('ascension.tabs.paths'), wide: true, hot: G.ascendancyOpen() && (!path || nodes > 0), badge: G.ascendancyOpen() && path && nodes > 0 ? nodes : null,
+      status: !G.ascendancyOpen() ? t('ascension.plates.pathsLocked') : path ? t(`ascension.asc.list.${path.id}.name`) : t('ascension.plates.pickPath') },
+    { id: 'lives', icon: 'ankh', label: t('ascension.tabs.lives'), wide: true, status: t('ascension.count', { n: a.count }) },
+  ]
+})
 // What multiplies the shards of this life, shown when it is more than nothing
 const mults = computed(() => Object.entries(G.shardMultipliers()).filter(([, v]) => v !== 1))
 const beaten = computed(() => G.recordsBeaten())
@@ -105,9 +118,8 @@ function ascend() {
       </div>
     </div>
 
-    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" style="margin-top:18px" />
-
-    <template v-if="tab === 'rebirth'">
+    <SectionBoard v-model="tab" :sections="sections" :mainLabel="$t('ascension.tabs.rebirth')" mainIcon="ankh">
+    <template #main>
     <div class="two-col">
       <div class="panel pad">
         <h3 class="panel-title"><GameIcon name="ankh" /> {{ $t('ascension.ascendTitle') }} <HelpTip k="sections.ascend" /></h3>
@@ -237,21 +249,22 @@ function ascend() {
 
     </template>
 
-    <template v-else-if="tab === 'tree'">
+    <template #tree>
       <div class="row" style="margin-bottom:12px">
         <p class="small muted grow" style="margin:0">{{ $t('ascension.tree.intro') }}</p>
         <Button :label="$t('ascension.resetTree')" icon="pi pi-refresh" size="small" severity="secondary" outlined :disabled="!G.treeSpent()" @click="resetTree" />
       </div>
       <AetherTree />
     </template>
-    <AetherGems v-else-if="tab === 'gems'" />
-    <AetherPaths v-else-if="tab === 'paths'" />
+    <template #gems><AetherGems /></template>
+    <template #paths><AetherPaths /></template>
 
-    <template v-else>
-    <div class="section-title" style="margin-top:26px">{{ $t('ascension.lives.title') }}</div>
+    <template #lives>
+    <div class="section-title" style="margin-top:0">{{ $t('ascension.lives.title') }}</div>
     <p class="small muted" style="margin-top:0">{{ $t('ascension.lives.intro') }}</p>
     <PastLives />
     </template>
+    </SectionBoard>
   </div>
 </template>
 

@@ -4,12 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useConfirm } from '../ui/arcane/compat/confirm'
 import { SET_OF } from '../game/data/sets.js'
 import { findAction } from '../game/data/actions.js'
-import Tabs from '../ui/arcane/compat/Tabs.vue'
-import TabList from '../ui/arcane/compat/TabList.vue'
-import Tab from '../ui/arcane/compat/Tab.vue'
-import TabPanels from '../ui/arcane/compat/TabPanels.vue'
-import TabPanel from '../ui/arcane/compat/TabPanel.vue'
-import Badge from '../ui/arcane/compat/Badge.vue'
+import SectionBoard from '../ui/arcane/SectionBoard.vue'
 import Button from '../ui/arcane/compat/Button.vue'
 import { G, state } from '../game/engine.js'
 import { SKILLS } from '../game/data/skills.js'
@@ -31,7 +26,17 @@ import CombatStats from '../components/CombatStats.vue'
 import AppearanceDialog from '../components/AppearanceDialog.vue'
 import ShareCard from '../components/ShareCard.vue'
 
-const tab = ref('overview')
+// The overview is the main part; attributes and talents are plates that say how many points wait
+const tab = ref(null)
+const sections = computed(() => {
+  const a = G.attrPoints(), tp = G.talentPoints()
+  return [
+    { id: 'attributes', icon: 'muscle-up', label: t('hero.tabs.attributes'), wide: true, badge: a || null, hot: a > 0,
+      status: a ? t('hero.plates.points', { n: a }) : t('hero.plates.allSpent') },
+    { id: 'talents', icon: 'star-formation', label: t('hero.tabs.talents'), wide: true, badge: tp || null, hot: tp > 0,
+      status: tp ? t('hero.plates.points', { n: tp }) : t('hero.plates.allSpent') },
+  ]
+})
 const { t } = useI18n()
 const confirm = useConfirm()
 
@@ -156,14 +161,8 @@ const side = ref('record')
     </section>
 
     <!-- What the hero can grow: skills, attributes and talents -->
-    <Tabs v-model:value="tab">
-      <TabList>
-        <Tab value="overview"><GameIcon name="crossed-swords" :size="15" /> {{ $t('hero.tabs.overview') }}</Tab>
-        <Tab value="attributes"><GameIcon name="muscle-up" :size="15" /> {{ $t('hero.tabs.attributes') }} <Badge v-if="G.attrPoints()" :value="G.attrPoints()" size="small" style="margin-inline-start:6px" /></Tab>
-        <Tab value="talents"><GameIcon name="star-formation" :size="15" /> {{ $t('hero.tabs.talents') }} <Badge v-if="G.talentPoints()" :value="G.talentPoints()" severity="info" size="small" style="margin-inline-start:6px" /></Tab>
-      </TabList>
-      <TabPanels style="background:transparent;padding:18px 0 0">
-        <TabPanel value="overview">
+    <SectionBoard v-model="tab" :sections="sections" :mainLabel="$t('hero.tabs.overview')" mainIcon="crossed-swords">
+        <template #main>
           <div class="lower">
             <div>
               <div class="section-title" style="margin-top:0">{{ $t('hero.skills') }} <HelpTip k="sections.skills" /></div>
@@ -231,11 +230,10 @@ const side = ref('record')
               </div>
             </aside>
           </div>
-        </TabPanel>
-        <TabPanel value="attributes"><AttributesPanel /></TabPanel>
-        <TabPanel value="talents"><TalentsPanel /></TabPanel>
-      </TabPanels>
-    </Tabs>
+        </template>
+        <template #attributes><AttributesPanel /></template>
+        <template #talents><TalentsPanel /></template>
+    </SectionBoard>
   </div>
 </template>
 
