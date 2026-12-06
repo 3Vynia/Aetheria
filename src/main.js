@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import Tooltip from './directives/tooltip.ts'
-import 'primeicons/primeicons.css'
+import './styles/ui-icons.css'
 import './styles/main.css'
 import './styles/arcane.css'
 import './styles/arcane-shell.css'
