@@ -81,17 +81,19 @@ body.arcane .tag { background: color-mix(in srgb, var(--a-ink) 7%, transparent);
 body.arcane .tag.gold { color: var(--a-gold-hi); border-color: color-mix(in srgb, var(--a-gold) 40%, transparent); background: color-mix(in srgb, var(--a-gold) 12%, transparent); }
 
 /* ---------- the rail ---------- */
-body.arcane .sidebar { background: var(--sidebar-bg); border-right: 1px solid var(--a-edge); backdrop-filter: blur(var(--a-blur)) saturate(1.4); -webkit-backdrop-filter: blur(var(--a-blur)) saturate(1.4); }
+body.arcane .sidebar { border-right: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: radial-gradient(120% 40% at 0 0, color-mix(in srgb, var(--a-arcane) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--a-glass-solid) 96%, var(--a-arcane)), color-mix(in srgb, var(--a-glass-solid) 92%, #000)); }
+/* A gilded edge that fades at both ends, with a gem halfway down */
+body.arcane .sidebar::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--a-gold) 45%, transparent) 20%, color-mix(in srgb, var(--a-gold) 45%, transparent) 80%, transparent); }
+body.arcane .sidebar::before { content: ''; position: absolute; right: -4px; top: 50%; width: 8px; height: 8px; transform: rotate(45deg); z-index: 1; pointer-events: none;
+  background: var(--a-gold); box-shadow: 0 0 10px var(--a-gold); opacity: 0.8; }
+body.arcane .brand { position: relative; padding-bottom: 18px; margin-bottom: 4px; }
+body.arcane .brand::after { content: ''; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-gold) 50%, transparent), transparent); }
 body.arcane .brand-mark { border-radius: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); height: 50px; background: linear-gradient(180deg, #ffe7a8, #f0c46a 50%, #b9822c); box-shadow: none; filter: drop-shadow(0 0 12px rgba(240, 196, 106, 0.5)); }
 body.arcane .brand-name { background: linear-gradient(90deg, var(--a-ink), var(--a-gold), var(--a-ink)); background-size: 200%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: a-sheen 8s linear infinite; }
 @keyframes a-sheen { to { background-position: 200% 0; } }
-body.arcane .nav-item { border-radius: 12px; }
-body.arcane .nav-item.active { background: linear-gradient(90deg, color-mix(in srgb, var(--a-aether) 20%, transparent), color-mix(in srgb, var(--a-arcane) 6%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-aether) 30%, transparent); }
-body.arcane .nav-item.active::before { background: var(--a-aether); box-shadow: 0 0 10px var(--a-aether); }
-body.arcane .nav-icon { border-radius: 0; border: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); background: color-mix(in srgb, var(--a-ink) 8%, transparent); height: 31px; }
-body.arcane .nav-item.active .nav-icon { background: color-mix(in srgb, var(--a-aether) 22%, transparent); color: var(--a-aether); }
-body.arcane .nav-badge { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(180deg, #ffe7a8, #f0c46a); color: #2a1a05; }
-:root[data-theme="light"] body.arcane .nav-badge { background: linear-gradient(180deg, #ffe7a8, #f0c46a); color: #2a1a05; }
 
 /* ---------- the HUD ---------- */
 body.arcane .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--a-sky) 85%, transparent), transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 0; }
