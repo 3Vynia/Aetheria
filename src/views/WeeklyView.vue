@@ -167,7 +167,7 @@ const rewardText = i => {
 </template>
 
 <style scoped>
-.wb-banner { --c: #b38cff; }
+.wb-banner { --c: #b38cff; margin-bottom: 18px; }
 .meter-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .stats-row { gap: 16px; margin-top: 10px; }
 .flash { color: var(--warn); font-weight: 600; }
