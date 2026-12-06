@@ -87,7 +87,9 @@ body.arcane .tag { background: color-mix(in srgb, var(--a-ink) 7%, transparent);
 body.arcane .tag.gold { color: var(--a-gold-hi); border-color: color-mix(in srgb, var(--a-gold) 40%, transparent); background: color-mix(in srgb, var(--a-gold) 12%, transparent); }
 
 /* ---------- the rail ---------- */
-body.arcane .sidebar { background: var(--sidebar-bg); border-right: 1px solid var(--a-edge); backdrop-filter: blur(var(--a-blur)) saturate(1.4); -webkit-backdrop-filter: blur(var(--a-blur)) saturate(1.4); }
+/* The rail is the same night glass as the panels, a little denser, so it frames the screen in the content's own colours */
+body.arcane .sidebar { background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass) 55%), linear-gradient(180deg, color-mix(in srgb, var(--a-sky-2) 72%, transparent), color-mix(in srgb, var(--a-sky) 80%, transparent));
+  border-right: 1px solid var(--a-edge); backdrop-filter: blur(var(--a-blur)) saturate(1.3); -webkit-backdrop-filter: blur(var(--a-blur)) saturate(1.3); }
 /* A gilded edge that fades at both ends, with a gem halfway down; now and then a soft light runs down it */
 body.arcane .sidebar { border-right-color: transparent; }
 body.arcane .sidebar::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; pointer-events: none;

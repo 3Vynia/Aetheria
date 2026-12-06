@@ -78,15 +78,22 @@
   --a-shadow: 0 22px 50px -30px rgba(60, 40, 110, 0.45);
 }
 
-/* The sky behind the glass: a slow aurora, still when motion is reduced */
+/* The sky behind the glass: three aurora glows (arcane violet, aether blue, gold) spread over the whole screen, so the rail and
+   the content sit under the same light. They drift slowly with full effects only: a sky that moves behind frosted glass makes
+   the browser blur the panels again each frame, so reduced effects keep it still and minimal drops it (weak machines fall
+   to minimal on their own, see watchFx) */
 .a-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   background: radial-gradient(120% 80% at 50% 0%, var(--a-sky-2), var(--a-sky)); }
-/* The glows of the sky stand still and need no blur filter: their gradients are soft already. A sky that moves behind frosted glass
-   makes the browser blur every panel again on every frame, which slows weaker machines to a crawl */
-.a-sky i { position: absolute; border-radius: 50%; opacity: 0.55; }
-.a-sky i:nth-child(1) { width: 46vw; height: 46vw; left: 2%; top: -6%; background: radial-gradient(circle, color-mix(in srgb, var(--a-arcane) 70%, transparent), transparent 65%); }
-.a-sky i:nth-child(2) { width: 40vw; height: 40vw; right: 0; top: 18%; background: radial-gradient(circle, color-mix(in srgb, var(--a-aether) 60%, transparent), transparent 65%); }
-.a-sky i:nth-child(3) { width: 34vw; height: 34vw; left: 36%; bottom: -10%; background: radial-gradient(circle, color-mix(in srgb, var(--a-gold) 40%, transparent), transparent 65%); }
+.a-sky i { position: absolute; border-radius: 50%; opacity: 0.5; will-change: transform; }
+.a-sky i:nth-child(1) { width: 52vw; height: 52vw; left: 14%; top: -18%; background: radial-gradient(circle, color-mix(in srgb, var(--a-arcane) 70%, transparent), transparent 65%);
+  animation: a-drift-1 34s ease-in-out infinite alternate; }
+.a-sky i:nth-child(2) { width: 46vw; height: 46vw; right: -8%; top: 22%; background: radial-gradient(circle, color-mix(in srgb, var(--a-aether) 55%, transparent), transparent 65%);
+  animation: a-drift-2 40s ease-in-out infinite alternate; }
+.a-sky i:nth-child(3) { width: 40vw; height: 40vw; left: -6%; bottom: -16%; background: radial-gradient(circle, color-mix(in srgb, var(--a-gold) 38%, transparent), transparent 65%);
+  animation: a-drift-3 46s ease-in-out infinite alternate; }
+@keyframes a-drift-1 { to { transform: translate(18vw, 10vh) scale(1.12); } }
+@keyframes a-drift-2 { to { transform: translate(-22vw, -8vh) scale(0.92); } }
+@keyframes a-drift-3 { to { transform: translate(30vw, -12vh) scale(1.15); } }
 :root[data-theme="light"] .a-sky i { opacity: 0.35; }
 
 /* Shared bits the components use */
