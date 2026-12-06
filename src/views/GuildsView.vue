@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useConfirm } from '../ui/arcane/compat/confirm'
 import Button from '../ui/arcane/compat/Button.vue'
 import SelectButton from '../ui/arcane/compat/SelectButton.vue'
+import SectionBoard from '../ui/arcane/SectionBoard.vue'
 import { G, state } from '../game/engine.js'
 import { EMBLEMS, ROLE_ICONS, RANKS, SWAP_COST, TASK_TYPES, guildPerk } from '../game/data/guilds.js'
 import { ITEMS } from '../game/data/items.js'
@@ -34,11 +35,19 @@ let timer
 onMounted(() => { timer = setInterval(() => { now.value = Date.now() }, 1000) })
 onUnmounted(() => clearInterval(timer))
 
-const tab = ref(mine.value || trial.value ? 'hall' : 'board')
+// The hero's own guild is the main part; the guild seat (for a leader) and the table of all guilds are plates
+const tab = ref(mine.value || trial.value ? null : 'board')
 // Contracts live in the hall
-watch(wantedFocus, key => { if (key === 'contracts' && mine.value) tab.value = 'hall' })
-// The guild hall shows as a tab of its own while the hero leads their guild
-const tabs = computed(() => (G.isLeader() ? ['hall', 'seat', 'board'] : ['hall', 'board']).map(v => ({ value: v, label: t(`guilds.tabs.${v}`) })))
+watch(wantedFocus, key => { if (key === 'contracts' && mine.value) tab.value = null })
+const sections = computed(() => {
+  void now.value
+  const rows = G.guildTable(), mineRow = rows.find(r => r.g.id === gs.value.member)
+  return [
+    { id: 'seat', icon: 'crowned-skull', label: t('guilds.tabs.seat'), wide: true, hidden: !G.isLeader(), status: t('guilds.plates.seat') },
+    { id: 'board', icon: 'laurels-trophy', label: t('guilds.tabs.board'), wide: true,
+      status: mineRow ? t('guilds.plates.place', { n: mineRow.place }) : t('guilds.plates.guilds', { n: rows.length }) },
+  ]
+})
 
 /* ---------- names and labels ---------- */
 const crest = g => EMBLEMS[g.emblem]
@@ -79,14 +88,14 @@ function apply(g) {
   if (!G.applyGuild(g.id)) return
   play('quest')
   G.toast('scroll-quill', 'guilds.applied', { guild: '@guild:' + g.id }, 'success')
-  tab.value = 'hall'
+  tab.value = null
 }
 
 function rejoin(g) {
   if (!G.rejoinGuild(g.id)) return
   play('quest')
   G.toast('swords-emblem', 'guilds.master.rejoined', { guild: '@guild:' + g.id }, 'success')
-  tab.value = 'hall'
+  tab.value = null
 }
 
 /* ---------- the trial ---------- */
@@ -140,13 +149,12 @@ function leave() {
       </div>
     </div>
 
-    <SelectButton v-model="tab" :options="tabs" optionLabel="label" optionValue="value" :allowEmpty="false" class="page-tabs" />
-
+    <SectionBoard v-model="tab" :sections="sections" :mainLabel="$t('guilds.tabs.hall')" mainIcon="castle">
     <!-- ============ The guild hall ============ -->
-    <GuildHall v-if="tab === 'seat' && G.isLeader()" :now="now" />
+    <template #seat><GuildHall :now="now" /></template>
 
     <!-- ============ My guild ============ -->
-    <template v-if="tab === 'hall'">
+    <template #main>
       <!-- Trial under way -->
       <div v-if="trial && trialGuild" class="panel pad" :style="{ '--c': trialGuild.color }">
         <h3 class="panel-title"><GameIcon name="scroll-quill" /> {{ $t('guilds.trial.for', { guild: guildName(trialGuild) }) }}</h3>
@@ -298,7 +306,7 @@ function leave() {
     </template>
 
     <!-- ============ All the guilds, by renown ============ -->
-    <template v-else-if="tab === 'board'">
+    <template #board>
       <div class="row wrap" style="margin-bottom:14px">
         <div class="section-title grow" style="margin:0">{{ $t('guilds.table') }} <HelpTip k="screens.guilds" /></div>
         <SelectButton v-model="filter" :options="filters" optionLabel="label" optionValue="value" :allowEmpty="false" size="small" />
@@ -361,6 +369,7 @@ function leave() {
         </div>
       </div>
     </template>
+    </SectionBoard>
   </div>
 </template>
 

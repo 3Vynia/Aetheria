@@ -36,7 +36,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="s-board" :class="{ split: cur && !cur.wide, wide: cur?.wide }">
-    <div class="plates" role="tablist">
+    <div class="plates" :class="{ few: shown.length < 3 }" role="tablist">
       <button v-for="s in shown" :key="s.id" type="button" role="tab" class="plate" :aria-selected="open === s.id" :class="{ on: open === s.id, hot: s.hot }" @click="toggle(s.id)">
         <span class="crest"><GameIcon :name="s.icon" :size="22" /></span>
         <span class="txt"><b>{{ s.label }}</b><small v-if="s.status">{{ s.status }}</small></span>
@@ -84,6 +84,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 /* ---------- plates ---------- */
 .plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+/* One or two plates keep the size of a card instead of stretching across the screen */
+.plates.few { grid-template-columns: repeat(auto-fill, minmax(240px, 340px)); }
 .plate { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px; border-radius: 16px; cursor: pointer; text-align: start;
   color: var(--a-ink); font: inherit; background: linear-gradient(150deg, var(--a-glass-hi), var(--a-glass)); border: 1px solid var(--a-edge);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s; -webkit-tap-highlight-color: transparent; }
