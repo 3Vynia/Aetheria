@@ -147,6 +147,56 @@
 :root:not([data-theme="light"]) body.arcane .nav-badge { background: #fff; color: #05060c; }
 :root:not([data-theme="light"]) body.arcane .brand-mark { background: linear-gradient(160deg, #c8b6ff, #7c5cff 55%, #3a24b0); filter: drop-shadow(0 0 14px rgba(124, 92, 255, 0.6)); }
 
+/* ---------- item slots: rounded glass, a fine rim in the item's colour and its glow ---------- */
+:root:not([data-theme="light"]) body.arcane .tile { color: color-mix(in srgb, var(--t) 22%, #fff); transition: transform 0.25s var(--m-ease); }
+:root:not([data-theme="light"]) body.arcane .tile::before { inset: 0; clip-path: none; border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 30%, rgba(255, 255, 255, 0.14)), rgba(255, 255, 255, 0.03) 70%), rgba(8, 10, 18, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 24px -6px color-mix(in srgb, var(--t) 80%, transparent); }
+:root:not([data-theme="light"]) body.arcane .tile::after { inset: 0; clip-path: none; border-radius: 18px; padding: 1px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 70%, #fff), color-mix(in srgb, var(--t) 25%, transparent)); }
+:root:not([data-theme="light"]) body.arcane .tile:not(.empty):hover { transform: scale(1.08); }
+:root:not([data-theme="light"]) body.arcane .tile .qty { background: rgba(5, 6, 12, 0.8); border-radius: 99px; padding: 0 5px; }
+:root:not([data-theme="light"]) body.arcane .tile.myth { filter: drop-shadow(0 0 12px var(--m)); }
+:root:not([data-theme="light"]) body.arcane .tile.myth::after { background: linear-gradient(160deg, #fff, var(--m)); }
+
+/* ---------- the hero's portrait: a ring of aurora turning around it ---------- */
+:root:not([data-theme="light"]) body.arcane .portrait .halo { inset: -8px; background: conic-gradient(from 0deg, #7c5cff, #00c8ff, #ff50aa, #7c5cff);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation-duration: 6s; filter: drop-shadow(0 0 10px rgba(124, 92, 255, 0.7)); }
+:root:not([data-theme="light"]) body.arcane .portrait .lvl { background: #fff; color: #05060c; box-shadow: 0 0 0 3px #04050a, 0 0 22px -4px #7c5cff; }
+
+/* ---------- notices, fields, the dock and the phone bar in the same glass ---------- */
+:root:not([data-theme="light"]) body.arcane .p-toast-message { border-radius: 22px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 20px 40px -20px rgba(0, 0, 0, 0.9); }
+:root:not([data-theme="light"]) body.arcane :is(.p-inputtext, .p-select, .p-inputnumber-input, .p-textarea) { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); transition: border-color 0.2s, box-shadow 0.2s; }
+:root:not([data-theme="light"]) body.arcane :is(.p-inputtext, .p-select, .p-textarea):focus-within { border-color: rgba(200, 182, 255, 0.6); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.25); }
+:root:not([data-theme="light"]) body.arcane .dock-inner { background: rgba(10, 12, 22, 0.6); border-color: rgba(255, 255, 255, 0.14); border-radius: 24px;
+  backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
+:root:not([data-theme="light"]) body.arcane .bottom-nav { background: rgba(8, 10, 18, 0.7); border-top-color: rgba(255, 255, 255, 0.1); }
+:root:not([data-theme="light"]) body.arcane:is(.fx-reduced, .fx-minimal) :is(.p-toast-message, .dock-inner) { background: rgba(14, 16, 28, 0.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- cards lift a little under the pointer ---------- */
+@media (hover: hover) {
+  :root:not([data-theme="light"]) body.arcane .card:not(.locked) { transition: --spot 0.3s, border-color 0.2s, transform 0.25s var(--m-ease); }
+  :root:not([data-theme="light"]) body.arcane .card:not(.locked):hover { transform: translateY(-2px); }
+}
+
+/* ---------- the arcane hexagons become rounded glass, the gold gems white ---------- */
+:root:not([data-theme="light"]) body.arcane :is(.nav-icon, .s-board .crest, .mi-icon, .ico, .p-step-number) { clip-path: none; border-radius: 12px; height: auto; aspect-ratio: 1;
+  background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+:root:not([data-theme="light"]) body.arcane .nav-icon { width: 30px; }
+:root:not([data-theme="light"]) body.arcane .s-board .crest { width: 42px; border-radius: 14px; color: #fff; }
+:root:not([data-theme="light"]) body.arcane .s-board .plate.on .crest { background: rgba(200, 182, 255, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 20px -6px #7c5cff; }
+:root:not([data-theme="light"]) body.arcane .ico { width: 30px; color: var(--a-gold); }
+:root:not([data-theme="light"]) body.arcane :is(li.r0, li.r1) .ico { background: rgba(200, 182, 255, 0.22); color: #fff; }
+:root:not([data-theme="light"]) body.arcane :is(.gem, .a-confirm-gem, .p-inputnumber-button) { clip-path: none; border-radius: 50%; background: #fff; color: #05060c; box-shadow: 0 0 18px -4px #7c5cff; }
+:root:not([data-theme="light"]) body.arcane .gem { width: 28px; height: 28px; }
+:root:not([data-theme="light"]) body.arcane .p-inputnumber-button { border-radius: 12px; }
+:root:not([data-theme="light"]) body.arcane .brand-mark { clip-path: none; border-radius: 16px; width: 44px; height: 44px; }
+:root:not([data-theme="light"]) body.arcane .portrait .tile::before { border-radius: 50%; }
+:root:not([data-theme="light"]) body.arcane .portrait .tile::after { border-radius: 50%; }
+
 /* ---------- small marks in the new light: count pips white, the corner filigree in lavender ---------- */
 :root:not([data-theme="light"]) body.arcane .s-board .pip { background: #fff; color: #05060c; box-shadow: 0 0 14px -2px #7c5cff; }
 :root:not([data-theme="light"]) body.arcane .banner::before { filter: hue-rotate(215deg) saturate(0.7) brightness(1.15); }
