@@ -136,12 +136,12 @@ const pal = computed(() => {
 })
 const unspent = computed(() => G.attrPoints() + G.talentPoints())
 const menuItems = computed(() => [
-  { label: t('heroMenu.viewHero'), icon: 'pi pi-user', command: () => router.push('/') },
-  { label: t('nav.settings'), icon: 'pi pi-cog', command: () => router.push('/settings') },
-  { label: t('heroMenu.feedback'), icon: 'pi pi-comments', command: () => router.push({ path: '/settings', query: { tab: 'feedback' } }) },
-  { label: t('heroMenu.saveNow'), icon: 'pi pi-save', command: () => { G.save(); G.toast('locked-chest', 'heroMenu.saved', {}, 'success') } },
+  { label: t('heroMenu.viewHero'), icon: 'person', command: () => router.push('/') },
+  { label: t('nav.settings'), icon: 'cog', command: () => router.push('/settings') },
+  { label: t('heroMenu.feedback'), icon: 'talk', command: () => router.push({ path: '/settings', query: { tab: 'feedback' } }) },
+  { label: t('heroMenu.saveNow'), icon: 'save', command: () => { G.save(); G.toast('locked-chest', 'heroMenu.saved', {}, 'success') } },
   { separator: true },
-  { label: t('heroMenu.mainMenu'), icon: 'pi pi-sign-out', command: () => exitToTitle() },
+  { label: t('heroMenu.mainMenu'), icon: 'exit-door', command: () => exitToTitle() },
 ])
 
 const SHARD_ICON = Object.fromEntries(SHARDS.map(s => [s.id, s.icon]))

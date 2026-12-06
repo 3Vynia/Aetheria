@@ -65,6 +65,10 @@ function place(el: TipEl): void {
   x = Math.max(4, Math.min(vw - b.width - 4, x))
   y = Math.max(4, Math.min(vh - b.height - 4, y))
   bubble.classList.add('p-tooltip-' + side)
+  // Where the point of the bubble goes, so it still aims at the element when the bubble was pushed inside the window
+  bubble.style.setProperty('--tip-at', side === 'top' || side === 'bottom'
+    ? Math.max(14, Math.min(b.width - 14, h.left + h.width / 2 - x)) + 'px'
+    : Math.max(12, Math.min(b.height - 12, h.top + h.height / 2 - y)) + 'px')
   bubble.style.left = x + scrollX + 'px'
   bubble.style.top = y + scrollY + 'px'
 }

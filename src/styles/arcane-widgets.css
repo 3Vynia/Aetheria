@@ -65,9 +65,34 @@
 .a-toast-move { transition: transform 0.3s; }
 
 /* ---------- hints ---------- */
-.p-tooltip { position: absolute; z-index: 1300; max-width: 320px; pointer-events: none; animation: a-tip-in 0.12s ease-out; }
-.p-tooltip .p-tooltip-text { white-space: pre-line; overflow-wrap: anywhere; }
-@keyframes a-tip-in { from { opacity: 0; } }
+.p-tooltip { --tip-bg: var(--a-glass-solid, #151324); --tip-rim: color-mix(in srgb, var(--a-gold, #f0c46a) 40%, var(--a-edge, rgba(255, 255, 255, 0.12)));
+  position: absolute; z-index: 1300; max-width: min(320px, calc(100vw - 16px)); pointer-events: none; animation: a-tip-in 0.14s ease-out;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.5)); }
+.p-tooltip .p-tooltip-text { position: relative; white-space: pre-line; overflow-wrap: anywhere; padding: 8px 12px; border-radius: 12px;
+  font: 500 13px/1.45 var(--a-font, var(--font)); color: var(--a-ink-2, #ddd); border: 1px solid var(--tip-rim);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a-gold, #f0c46a) 8%, var(--tip-bg)), var(--tip-bg) 45%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+/* A gilded hairline across the top, and a diamond point that aims at what the hint is about */
+.p-tooltip .p-tooltip-text::before { content: ''; position: absolute; left: 14px; right: 14px; top: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--a-gold, #f0c46a), transparent); opacity: 0.85; }
+.p-tooltip::after { content: ''; position: absolute; width: 9px; height: 9px; background: var(--tip-bg); border: 1px solid var(--tip-rim); transform: rotate(45deg); }
+.p-tooltip-top::after { bottom: -4px; left: calc(var(--tip-at, 50%) - 5px); border-top: 0; border-left: 0; }
+.p-tooltip-bottom::after { top: -4px; left: calc(var(--tip-at, 50%) - 5px); border-bottom: 0; border-right: 0; background: color-mix(in srgb, var(--a-gold, #f0c46a) 8%, var(--tip-bg)); }
+.p-tooltip-left::after { right: -4px; top: calc(var(--tip-at, 50%) - 5px); border-bottom: 0; border-left: 0; }
+.p-tooltip-right::after { left: -4px; top: calc(var(--tip-at, 50%) - 5px); border-top: 0; border-right: 0; }
+@keyframes a-tip-in { from { opacity: 0; transform: translateY(3px); } }
+/* Rich hints (items, skills): a title plate, a caption and lines under a gilded rule */
+.p-tooltip.rich-tip { max-width: min(300px, calc(100vw - 16px)); }
+.p-tooltip.rich-tip .p-tooltip-text { padding: 11px 14px 12px; }
+.rich-tip .tt-title { font: 400 15px/1.2 var(--a-display, var(--font-display)); letter-spacing: 0.03em; color: var(--a-gold-hi, #ffe3a3); }
+.rich-tip .tt-sub { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--a-mist, #aaa); margin-top: 3px; }
+.rich-tip .tt-body { color: var(--a-ink-2, #ccc); margin-top: 7px; }
+.rich-tip .tt-lines { list-style: none; margin: 9px 0 0; padding: 9px 0 0; display: grid; gap: 3px; border: 0; position: relative; }
+.rich-tip .tt-lines::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold, #f0c46a) 55%, transparent), transparent); }
+.rich-tip .tt-lines .ok { color: var(--a-leaf, #6fe0a0); }
+.rich-tip .tt-lines .bad { color: var(--a-ruby, #e0554b); }
+.rich-tip .tt-lines .gold { color: var(--a-gold, #f0c46a); }
+.rich-tip .tt-lines .muted { color: var(--a-mist, #aaa); }
+:root[data-theme="light"] .p-tooltip { filter: drop-shadow(0 10px 18px rgba(60, 40, 110, 0.22)); }
 
 /* ---------- fields ---------- */
 .p-inputtext, .p-textarea { font: 500 0.95rem/1.3 var(--font); padding: 0.55rem 0.8rem; border: 1px solid var(--a-edge, rgba(255, 255, 255, 0.12)); outline: none; color: inherit; min-width: 0;
@@ -132,12 +157,26 @@
 /* ---------- pop-ups and menus ---------- */
 .p-popover { position: fixed; z-index: 1250; max-width: min(380px, calc(100vw - 16px)); animation: a-drop 0.16s ease-out; }
 .p-popover-content { padding: 12px; }
-.p-menu .p-popover-content { padding: 6px; }
-.p-menu-list { list-style: none; margin: 0; padding: 0; min-width: 190px; }
-.p-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0.55rem 0.75rem; border: 0; border-radius: 10px; background: none; color: inherit; font: 500 0.95rem var(--font); text-align: start; cursor: pointer; }
-.p-menu-item:hover { background: var(--a-glass-hi, rgba(255, 255, 255, 0.08)); }
-.p-menu-item .pi { color: var(--a-gold, #f0c46a); width: 1rem; }
-.p-menu-separator { height: 1px; margin: 4px 6px; background: var(--a-edge, rgba(255, 255, 255, 0.12)); }
+/* The menu: a gilded panel; each entry a hex socket and its name, lit like a banner when pointed at */
+.p-menu .p-popover-content { padding: 8px; }
+.p-menu-list { list-style: none; margin: 0; padding: 0; min-width: 220px; display: grid; gap: 2px; }
+.p-menu-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 4px 18px 4px 6px; border: 0; background: none; color: var(--a-ink-2, inherit);
+  font: 600 14.5px var(--a-font, var(--font)); text-align: start; cursor: pointer; isolation: isolate; transition: color 0.15s; }
+.p-menu-item::after { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.18s;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold, #f0c46a) 24%, transparent), color-mix(in srgb, var(--a-gold, #f0c46a) 6%, transparent)); }
+.p-menu-item:hover, .p-menu-item:focus-visible { color: var(--a-gold-hi, #ffe3a3); outline: none; }
+.p-menu-item:hover::after, .p-menu-item:focus-visible::after { opacity: 1; }
+.p-menu-item:disabled { opacity: 0.45; cursor: default; }
+.mi-icon { position: relative; width: 30px; height: 34px; flex-shrink: 0; display: grid; place-items: center; color: var(--a-gold, #f0c46a);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, color-mix(in srgb, var(--a-ink, #fff) 28%, transparent), color-mix(in srgb, var(--a-ink, #fff) 6%, transparent)); }
+.mi-icon::before { content: ''; position: absolute; inset: 1.5px; clip-path: inherit; background: var(--a-glass-solid, #151324); }
+.mi-icon .gi { position: relative; }
+.p-menu-item:hover .mi-icon { background: linear-gradient(160deg, #ffe7a8, #c68a2a); }
+.p-menu-separator { display: flex; align-items: center; height: 14px; margin: 2px 8px; }
+.p-menu-separator::before, .p-menu-separator::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a-gold, #f0c46a) 45%, transparent)); }
+.p-menu-separator::after { background: linear-gradient(90deg, color-mix(in srgb, var(--a-gold, #f0c46a) 45%, transparent), transparent); }
+.p-menu-separator i { width: 6px; height: 6px; margin: 0 8px; transform: rotate(45deg); background: var(--a-gold, #f0c46a); opacity: 0.75; }
 
 /* ---------- the side drawer ---------- */
 .p-drawer-mask { position: fixed; inset: 0; z-index: 1100; background: rgba(5, 4, 11, 0.55); backdrop-filter: blur(3px); }
