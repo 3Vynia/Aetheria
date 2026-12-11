@@ -103,7 +103,41 @@ function bossSay(mon, kind) {
 watch(() => (alive.value ? speakerOf(m.value) : null), boss => { if (boss) bossSay(m.value, 'intro') }, { immediate: true })
 
 const splats = ref([])
-const shake = ref({ player: 0, monster: 0 })
+// Blows on screen: the attacker lunges at the other side, the one struck flashes and shakes under a cut,
+// a critical hit bursts. Played with the Web Animations API so nothing is rebuilt on each blow
+const heroBody = ref(null), monBody = ref(null), heroHit = ref(null), monHit = ref(null)
+const cuts = ref([])
+const still = () => document.body.classList.contains('fx-minimal') || matchMedia('(prefers-reduced-motion: reduce)').matches
+const stacked = () => matchMedia('(max-width: 900px)').matches
+function play(el, frames, opts) { if (el?.animate && !still()) el.animate(frames, opts) }
+function lunge(el, toward) {
+  const v = stacked() ? `translateY(${toward * 14}px)` : `translateX(${toward * 20}px)`
+  play(el, [{ transform: 'none' }, { transform: `${v} scale(1.06)`, offset: 0.35 }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.3,.7,.3,1)' })
+}
+function struck(el, crit) {
+  const d = crit ? 9 : 5
+  play(el, [
+    { transform: 'none', filter: 'brightness(1)' },
+    { transform: `translateX(${-d}px) rotate(-3deg)`, filter: `brightness(${crit ? 2.6 : 1.9}) saturate(.6)`, offset: 0.2 },
+    { transform: `translateX(${d}px) rotate(2deg)`, offset: 0.5 },
+    { transform: 'none', filter: 'brightness(1)' },
+  ], { duration: crit ? 420 : 320, easing: 'ease-out' })
+}
+function cut(target, crit) {
+  if (still()) return
+  const c = { id: ++id, target, crit, flip: Math.random() < 0.5 }
+  cuts.value.push(c)
+  setTimeout(() => (cuts.value = cuts.value.filter(x => x.id !== c.id)), 520)
+}
+// The creature falls when it dies and comes back with a flash
+watch(alive, (now, before) => {
+  if (now && before === false) play(monBody.value, [
+    { opacity: 0, transform: 'scale(.6) translateY(10px)', filter: 'brightness(3) blur(3px)' },
+    { opacity: 1, transform: 'scale(1.06)', filter: 'brightness(1.4) blur(0)', offset: 0.6 },
+    { opacity: 1, transform: 'none', filter: 'none' },
+  ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' })
+})
+const lowHp = computed(() => state.hp > 0 && state.hp / G.maxHp() < 0.3)
 let id = 0
 let off, offAb, offPhase, offKill
 
@@ -121,7 +155,10 @@ onMounted(() => {
     const s = { id: ++id, target, text, miss: !d.dmg && !d.fx, merc, crit: d.crit, fx: d.fx, color: d.fx ? STATUSES[d.fx].color : null, soft: d.dodged || d.evaded || d.blocked, dx, dy }
     splats.value.push(s)
     setTimeout(() => (splats.value = splats.value.filter(x => x.id !== s.id)), 900)
-    if (d.dmg > 0 && !d.fx) shake.value[target]++
+    if (d.fx) return
+    if (d.who === 'player') lunge(heroBody.value, 1)
+    else if (d.who === 'monster' && !d.mech) lunge(monBody.value, -1)
+    if (d.dmg > 0) { struck(target === 'player' ? heroHit.value : monHit.value, d.crit); cut(target, d.crit) }
   })
   offPhase = G.on('bossPhase', d => bossSay(d.monster, d.id))
   offKill = G.on('kill', d => bossSay(d.monster, 'defeat'))
@@ -136,16 +173,19 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
 </script>
 
 <template>
-  <div v-if="act && m" class="arena" :class="{ 'is-elite': elite }" :style="elite ? { '--elite': elite.color } : null">
+  <div v-if="act && m" class="arena" :class="{ 'is-elite': elite, 'is-boss': m.boss }" :style="elite ? { '--elite': elite.color } : null">
+    <div class="embers" aria-hidden="true"><i v-for="n in 12" :key="n" /></div>
     <div class="fighter">
       <!-- The portrait carries everything that happens to the fighter: numbers, casts, a stun -->
-      <div class="portrait" :class="{ stunned: stunned('player') }">
-        <div :key="'p' + shake.player" :class="{ shake: shake.player }"><ItemTile :icon="state.avatar" :tint="state.tint" size="xl" :tip="false" /></div>
+      <div class="portrait hero-side" :class="{ stunned: stunned('player'), low: lowHp }">
+        <span class="ped" aria-hidden="true"><i /></span>
+        <div class="idle"><div ref="heroBody"><div ref="heroHit" class="hit-layer"><ItemTile :icon="state.avatar" :tint="state.tint" size="xl" :tip="false" /></div></div></div>
+        <span v-for="c in cuts.filter(x => x.target === 'player')" :key="c.id" class="cut" :class="{ crit: c.crit, flip: c.flip }" aria-hidden="true" />
         <div v-if="stunned('player')" class="stun-ring" aria-hidden="true"><GameIcon v-for="i in 3" :key="i" name="star-swirl" :size="18" /></div>
         <div v-for="s in splats.filter(x => x.target === 'player')" :key="s.id" class="splat" :class="{ miss: s.miss, soft: s.soft, fx: s.fx, cast: s.cast }" :style="splatStyle(s)">{{ s.text }}</div>
       </div>
       <div class="fighter-name">{{ state.name }}</div>
-      <div class="bar thick hp-ok"><i :style="{ width: (Math.max(0, state.hp) / G.maxHp()) * 100 + '%' }" /></div>
+      <div class="bar thick hp-ok"><span class="trail" :style="{ width: (Math.max(0, state.hp) / G.maxHp()) * 100 + '%' }" /><i :style="{ width: (Math.max(0, state.hp) / G.maxHp()) * 100 + '%' }" /></div>
       <div class="small muted tnum" style="margin-top:5px">{{ Math.max(0, state.hp) }} / {{ G.maxHp() }} {{ $t('common.hp') }}</div>
       <div class="bar thin" style="margin-top:8px"><i :style="{ width: (alive ? Math.min(1, act.pTimer / G.attackSpeed()) : 0) * 100 + '%' }" /></div>
       <div class="bar thin energy" style="margin-top:6px" v-tooltip.top="() => help('combat.energy')"><i :style="{ width: ((act.energy || 0) / ENERGY_MAX) * 100 + '%' }" /></div>
@@ -179,13 +219,15 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
       </div>
     </div>
 
-    <div class="vs">VS</div>
+    <div class="vs"><span>VS</span></div>
 
     <div class="fighter">
-      <div class="portrait" :class="{ stunned: alive && stunned('monster') }">
-        <div :key="'m' + shake.monster" :class="{ shake: shake.monster }" :style="{ opacity: alive ? 1 : 0.25, transition: 'opacity .3s' }">
+      <div class="portrait foe-side" :class="{ stunned: alive && stunned('monster'), down: !alive }">
+        <span class="ped" aria-hidden="true"><i /></span>
+        <div class="idle late"><div ref="monBody" class="foe-body"><div ref="monHit" class="hit-layer">
           <ItemTile :icon="m.icon" :tint="elite ? elite.color : m.boss ? '#c0392b' : '#8a2a32'" size="xl" :tip="false" />
-        </div>
+        </div></div></div>
+        <span v-for="c in cuts.filter(x => x.target === 'monster')" :key="c.id" class="cut" :class="{ crit: c.crit, flip: c.flip }" aria-hidden="true" />
         <div v-if="alive && stunned('monster')" class="stun-ring" aria-hidden="true"><GameIcon v-for="i in 3" :key="i" name="star-swirl" :size="18" /></div>
         <div v-for="s in splats.filter(x => x.target === 'monster')" :key="s.id" class="splat" :class="{ miss: s.miss, merc: s.merc, crit: s.crit, soft: s.soft, fx: s.fx }" :style="splatStyle(s)">{{ s.text }}</div>
       </div>
@@ -194,7 +236,7 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
         {{ monsterName }}
       </div>
       <div v-if="phase" class="phase-tag" v-tooltip.top="() => tip($t(`fighting.phases.${phase.id}.name`), $t(`fighting.phases.${phase.id}.desc`))">{{ $t('fighting.phase', { n: act.phase + 1 }) }} · {{ $t(`fighting.phases.${phase.id}.name`) }}</div>
-      <div class="bar thick hp"><i :style="{ width: (alive ? act.mHp / m.hp : 0) * 100 + '%' }" /></div>
+      <div class="bar thick hp"><span class="trail" :style="{ width: (alive ? act.mHp / m.hp : 0) * 100 + '%' }" /><i :style="{ width: (alive ? act.mHp / m.hp : 0) * 100 + '%' }" /></div>
       <div v-if="charge && alive" class="charge" :style="{ '--c': charge.def.color }">
         <div class="row small" style="gap:6px">
           <GameIcon :name="charge.def.icon" :size="14" />
@@ -334,4 +376,124 @@ onUnmounted(() => { off && off(); offAb && offAb(); offPhase && offPhase(); offK
 }
 :root[data-motion='reduce'] .stun-ring :deep(svg) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .stun-ring :deep(svg) { animation: none; } }
+/* ---------- the stage: a warm light on the hero's side, a red one on the creature's, embers rising ---------- */
+.arena { --hero-c: var(--gold); --foe-c: #e0554b; isolation: isolate;
+  background: radial-gradient(420px 260px at 22% 30%, color-mix(in srgb, var(--hero-c) 11%, transparent), transparent 70%),
+    radial-gradient(420px 260px at 78% 30%, color-mix(in srgb, var(--foe-c) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.18)), var(--arena-bg); }
+.arena.is-elite { --foe-c: var(--elite); }
+.arena.is-boss { --foe-c: #ff3b3b; }
+.arena > :not(.embers) { position: relative; z-index: 1; }
+.embers { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.embers i { position: absolute; bottom: -8px; left: var(--x); width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%; opacity: 0;
+  background: var(--c, var(--foe-c)); box-shadow: 0 0 6px 1px var(--c, var(--foe-c)); animation: ember var(--d, 9s) linear infinite; animation-delay: var(--w, 0s); }
+.embers i:nth-child(odd) { --c: var(--hero-c); }
+.embers i:nth-child(1) { --x: 6%; --d: 10s; --w: -2s; } .embers i:nth-child(2) { --x: 14%; --d: 8s; --w: -6s; --s: 2px; }
+.embers i:nth-child(3) { --x: 23%; --d: 11s; --w: -4s; } .embers i:nth-child(4) { --x: 31%; --d: 9s; --w: -1s; --s: 2px; }
+.embers i:nth-child(5) { --x: 40%; --d: 12s; --w: -8s; } .embers i:nth-child(6) { --x: 52%; --d: 10s; --w: -3s; --s: 2px; }
+.embers i:nth-child(7) { --x: 60%; --d: 9s; --w: -7s; } .embers i:nth-child(8) { --x: 68%; --d: 11s; --w: -5s; --s: 4px; }
+.embers i:nth-child(9) { --x: 76%; --d: 8s; --w: -2s; --s: 2px; } .embers i:nth-child(10) { --x: 84%; --d: 12s; --w: -9s; }
+.embers i:nth-child(11) { --x: 91%; --d: 10s; --w: -4s; --s: 2px; } .embers i:nth-child(12) { --x: 97%; --d: 9s; --w: -6s; }
+@keyframes ember {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.7; }
+  50% { transform: translate(14px, -190px); }
+  80% { opacity: 0.35; }
+  100% { transform: translate(-6px, -380px); opacity: 0; }
+}
+:root[data-theme="light"] .embers i { box-shadow: none; opacity: 0.5; }
+
+/* ---------- the fighters: a rune circle under each, a slow breath, the creature falling and returning ---------- */
+.portrait { --side: var(--hero-c); }
+.portrait.foe-side { --side: var(--foe-c); }
+.ped { position: absolute; left: 50%; top: 24px; width: 132px; height: 132px; margin-left: -66px; border-radius: 50%; pointer-events: none; z-index: -1;
+  transform: rotateX(76deg); background: radial-gradient(closest-side, color-mix(in srgb, var(--side) 30%, transparent), transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--side) 35%, transparent), 0 0 24px -4px var(--side); }
+.ped i { position: absolute; inset: 12px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--side) 55%, transparent); animation: spin 22s linear infinite; }
+.foe-side .ped i { animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.idle { animation: breathe 3.6s ease-in-out infinite; }
+.idle.late { animation-delay: -1.8s; }
+@keyframes breathe { 50% { transform: translateY(-4px); } }
+.hit-layer :deep(.tile) { box-shadow: 0 14px 30px -12px var(--side), 0 0 0 1px color-mix(in srgb, var(--side) 25%, transparent); }
+.foe-body { transition: opacity 0.4s, transform 0.4s, filter 0.4s; }
+.portrait.down .foe-body { opacity: 0.22; transform: translateY(8px) scale(0.88); filter: grayscale(1); }
+.portrait.down .ped { opacity: 0.35; }
+.portrait.down .idle { animation-play-state: paused; }
+/* Low health: the hero's circle and portrait pulse red */
+.portrait.low { --side: #ff4d5e; }
+.portrait.low .hit-layer :deep(.tile) { animation: danger 1.1s ease-in-out infinite; }
+@keyframes danger { 50% { box-shadow: 0 0 0 2px rgba(255, 77, 94, 0.55), 0 0 26px -2px #ff4d5e; } }
+
+/* ---------- a cut across whoever is struck; a critical hit adds a burst ---------- */
+.cut { position: absolute; left: 50%; top: 46px; width: 110px; height: 4px; margin: -2px 0 0 -55px; border-radius: 4px; pointer-events: none; z-index: 2;
+  background: linear-gradient(90deg, transparent, #fff 45%, color-mix(in srgb, var(--side) 60%, #fff) 60%, transparent);
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--side) 70%, transparent); transform: rotate(-35deg) scaleX(0); animation: slash 0.45s cubic-bezier(.2,.8,.2,1) forwards; }
+.cut.flip { --r: 35deg; transform: rotate(35deg) scaleX(0); }
+@keyframes slash {
+  0% { transform: rotate(var(--r, -35deg)) scaleX(0); opacity: 1; }
+  40% { transform: rotate(var(--r, -35deg)) scaleX(1); opacity: 1; }
+  100% { transform: rotate(var(--r, -35deg)) scaleX(1.1) translateY(4px); opacity: 0; }
+}
+.cut.crit { height: 6px; width: 140px; margin-left: -70px; }
+.cut.crit::after { content: ''; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  border: 3px solid #ffe3a3; box-shadow: 0 0 22px 4px rgba(255, 210, 120, 0.6), inset 0 0 18px rgba(255, 210, 120, 0.5); animation: burst 0.45s ease-out forwards; }
+@keyframes burst { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+
+/* ---------- numbers: rounded, lit, a pop and a soft float; criticals louder ---------- */
+.splat { border-radius: 999px; padding: 3px 11px; border: 1px solid rgba(255, 255, 255, 0.28); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(180deg, #ef4b55, #a3141f); box-shadow: 0 6px 16px -4px rgba(163, 20, 31, 0.7); animation-name: pop-float; font-variant-numeric: tabular-nums; }
+.splat.miss { background: linear-gradient(180deg, #4b84d6, #24508f); box-shadow: 0 6px 16px -6px rgba(36, 80, 143, 0.8); }
+.splat.merc { background: linear-gradient(180deg, #8a62e6, #5432a8); }
+.splat.soft { background: linear-gradient(180deg, #3d4a6b, #263049); }
+.splat.crit { animation-name: pop-crit; border-color: rgba(255, 255, 255, 0.6); text-shadow: none; box-shadow: 0 0 22px -2px rgba(255, 200, 90, 0.85); }
+@keyframes pop-float {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.5); }
+  14% { opacity: 1; transform: translate(-50%, -2px) scale(1.2); }
+  26% { transform: translate(-50%, 0) scale(1); }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(0.92); }
+}
+@keyframes pop-crit {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(0.4) rotate(-8deg); }
+  16% { opacity: 1; transform: translate(-50%, -6px) scale(1.45) rotate(3deg); }
+  30% { transform: translate(-50%, -2px) scale(1.15) rotate(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -36px) scale(1); }
+}
+
+/* ---------- health bars keep a pale trail of the damage just taken ---------- */
+.bar.thick { overflow: hidden; }
+.bar.thick > i { position: relative; z-index: 1; }
+.trail { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: rgba(255, 240, 220, 0.55); transition: width 0.6s cubic-bezier(.4,0,.2,1) 0.35s; }
+:root[data-theme="light"] .trail { background: rgba(120, 60, 40, 0.3); }
+/* Timers glow at their tip */
+.fighter .bar.thin > i { box-shadow: 0 0 8px -1px var(--c, var(--gold)); }
+
+/* ---------- the VS between them: a ringed seal with a thin line through it ---------- */
+.vs { position: relative; width: 62px; height: 62px; margin: 46px auto 0; display: grid; place-items: center; opacity: 1; }
+.vs::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--hero-c), transparent 30%, var(--foe-c) 50%, transparent 80%, var(--hero-c));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: spin 8s linear infinite; }
+.vs::after { content: ''; position: absolute; left: 50%; top: -40px; bottom: -40px; width: 1px; margin-left: -0.5px; z-index: -1;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--gold) 45%, transparent), transparent); }
+.vs span { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; font-size: 19px; letter-spacing: 0.04em; color: var(--gold-hi);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--gold) 22%, var(--panel-solid)), var(--panel-solid));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 24px -6px var(--gold); animation: seal 3.2s ease-in-out infinite; }
+@keyframes seal { 50% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 30px -2px var(--gold); } }
+@media (max-width: 900px) {
+  .vs { margin: 4px auto; width: 52px; height: 52px; }
+  .vs span { width: 40px; height: 40px; font-size: 16px; }
+  .vs::after { top: 50%; bottom: auto; left: -60px; right: -60px; width: auto; height: 1px; margin: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 45%, transparent), transparent); }
+}
+
+/* ---------- quieter settings ---------- */
+:global(body.fx-reduced) .embers, :global(body.fx-minimal) .embers { display: none; }
+:global(body.fx-reduced) .idle, :global(body.fx-reduced) .ped i, :global(body.fx-reduced) .vs::before, :global(body.fx-reduced) .vs span { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .embers { display: none; }
+  .idle, .ped i, .vs::before, .vs span, .portrait.low .hit-layer :deep(.tile) { animation: none; }
+}
 </style>
