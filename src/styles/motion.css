@@ -37,6 +37,10 @@
   --a-radius: 28px;
 }
 :root:not([data-theme="light"]) body.arcane {
+  /* Every container that uses the panel colour gets the same dark glass, dense enough to read on: a colour, not a
+     gradient, so it also works inside the colour mixes some screens make with it */
+  --panel: rgba(12, 14, 25, 0.62);
+  --panel-solid: #0c0e19;
   --gold-grad: linear-gradient(90deg, #7c5cff, #6fe3ff, #fff);
   --on-gold: #05060c;
   --radius: 20px;
@@ -81,7 +85,7 @@
 
 /* ---------- crystal glass: a light edge along the top and left, as if lit from above, on every panel and every box inside one.
    The boxes inside need no blur of their own: they already sit on a blurred panel ---------- */
-:root:not([data-theme="light"]) body.arcane :is(.panel, .card, .banner, .group-head, .guild) {
+:root:not([data-theme="light"]) body.arcane :is(.panel, .card, .banner, .group-head, .guild, .stage, .guide) {
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(255, 255, 255, 0.04), 0 30px 60px -30px rgba(0, 0, 0, 0.8); }
 :root:not([data-theme="light"]) body.arcane :is(.answer, .backup, .bait, .banner-result, .base, .bonus, .choice, .chronicle, .clues, .compare, .duel, .ending, .fair-reward, .fb-report, .fchip, .feed-list, .figure, .gear, .group-btn, .growth, .hand-chip, .inv-slot, .lc-tip, .maker-link, .member, .merc, .offer, .offering, .os-chip, .os-moment, .pack, .party-member, .path, .pay, .profile, .puzzle, .q-row, .relic, .rule, .run, .rung, .score, .set, .side, .sizeup, .slot, .start-opt, .state, .step, .sum, .summary, .task, .tb-count, .tier, .title-opt, .translator, .turn, .type-btn, .verdict, .vision-sample, .weapon, .where, .big-stats > div, .guide li, .s-board .plate) {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 45%), rgba(10, 12, 22, 0.42);
@@ -227,6 +231,7 @@
 
 /* ---------- quieter effect levels ---------- */
 /* Reduced: no blur and no grain; the panels turn a little darker so the text stays clear over the moving aurora */
+:root:not([data-theme="light"]) body.arcane:is(.fx-reduced, .fx-minimal) { --panel: rgba(11, 13, 23, 0.84); }
 :root:not([data-theme="light"]) body.arcane:is(.fx-reduced, .fx-minimal) .a-sky::after { display: none; }
 :root:not([data-theme="light"]) body.arcane:is(.fx-reduced, .fx-minimal) :is(.panel, .card, .banner, .group-head, .guild, .member) {
   background-color: rgba(9, 11, 20, 0.78); backdrop-filter: none; -webkit-backdrop-filter: none; }
