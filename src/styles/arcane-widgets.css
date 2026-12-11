@@ -152,7 +152,7 @@
 .p-slider-input:focus-visible { outline: 2px solid var(--a-aether, #7fdcff); outline-offset: 2px; border-radius: 99px; }
 
 /* ---------- pop-ups and menus ---------- */
-.p-popover { position: fixed; z-index: 1250; max-width: min(380px, calc(100vw - 16px)); animation: a-drop 0.16s ease-out; }
+.p-popover { position: fixed; z-index: 1250; max-width: calc(100vw - 16px); animation: a-drop 0.16s ease-out; }
 .p-popover-content { padding: 12px; }
 /* The menu: each entry a flat hex slot and its name on a soft glass row */
 .p-menu .p-popover-content { padding: 6px; }
