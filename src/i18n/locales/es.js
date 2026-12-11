@@ -3,7 +3,7 @@ export default {
 
   common: {
     showAll: 'Ver todos ({n})', showLess: 'Ver menos', gold: 'oro', nothing: 'Nada', lvlShort: 'Nv {n}', raw: '{v}', notNow: 'Ahora no', close: 'Cerrar', buyFor: 'Comprar por {price}',
-    cancel: 'Cancelar', level: 'Nivel', levelN: 'Nivel {n}', skillLevel: 'nivel {n} de {skill}', seconds: '{n} s', add: 'Añadir', hp: 'PV', stop: 'Detener',
+    cancel: 'Cancelar', level: 'Nivel', levelN: 'Nivel {n}', skillLevel: 'Nivel {n} de {skill}', seconds: '{n} s', add: 'Añadir', hp: 'PV', stop: 'Detener',
     moveUp: 'Subir', moveDown: 'Bajar', remove: 'Quitar', always: 'siempre', locked: 'Bloqueado', equip: 'Equipar',
     missingMaterials: 'Faltan materiales', notEnoughGold: 'No tienes oro suficiente', back: 'Atrás', next: 'Siguiente',
     delete: 'Borrar', save: 'Guardar', bought: 'Comprado: <b>{name}</b>', maxLevel: 'Nivel máximo',
@@ -574,7 +574,7 @@ export default {
       twoHandedNote: 'Un arma a dos manos y un escudo no se pueden llevar juntos, así que se comparan ambos.',
     },
     from: { guildLeader: 'Ganar el liderazgo de un gremio', tip: "Se consigue en: {list}", anyAction: "Cualquier acción de {skill}", title: "Dónde conseguirlo", always: "Siempre", boss: "Jefe", echo: "Eco", weekly: "Jefe semanal", expedition: "Expedición", shop: "Tienda", slayerShop: "Tienda del cazador", towerShop: "Tienda de la torre", grace: "Recompensas de gracia", gold: "{n} de oro", points: "{n} puntos de cazador", tokens: "{n} fichas", marks: "{n} marcas de gracia", stolen: "Se roba de vez en cuando al robar", harvest: "Cualquier cosecha, de vez en cuando", burnt: "Quemar comida al cocinar", harvestOf: "Cosechar {crop}", cross: "Cultivar {a} junto a {b}", chest: "Dentro de {item}", dungeonChest: "{name}: cofre final", less: "Mostrar menos" }, usedIn: 'Se usa en', moreUses: 'y {n} más', displaceTitle: 'Cambiar equipo', displaceMessage: 'Al equipar {item} te quitarás {other}.',
-    equippedToast: 'Equipado: {item}', cannotEquip: 'Necesitas {req} para equiparlo.', sellAtShop: 'Vender en la tienda',
+    equippedToast: 'Equipado: {item}', cannotEquip: 'Para equiparlo necesitas: {req}.', sellAtShop: 'Vender en la tienda',
     sold: 'Vendido por <b>{gold}</b> de oro', goldAmount: '{n} de oro', opened: 'Obtienes: <b>{items}</b>', sellShownTitle: 'Vender lo que ves',
     sellShownMessage: 'Se venderán {n} tipos de objeto por {gold} de oro. Los objetos protegidos no se venden.', sell: 'Vender', junkSold: 'Basura vendida por <b>{gold}</b> de oro',
     noJunk: 'No tienes basura que vender', search: 'Buscar objeto…', totalValue: 'Valor total: {gold} de oro', sellJunk: 'Vender basura',
