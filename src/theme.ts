@@ -53,7 +53,7 @@ function storedFx(): FxLevel {
 export const fxPref = ref<FxLevel>(storedFx())
 export function applyLook(): void {
   const b = document.body
-  b.classList.add('arcane')
+  b.classList.add('classic')
   FX_LEVELS.forEach(l => b.classList.toggle('fx-' + l, l === fxPref.value && l !== 'full'))
 }
 export function setFx(v: string): void {

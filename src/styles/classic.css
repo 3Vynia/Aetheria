@@ -1,0 +1,226 @@
+/* =========================================================
+   CLASSIC — the look the game had from the start: night-indigo panels (parchment in the light theme), forged gold,
+   Marcellus titles and rounded icon squares. The game's own widgets (src/ui/arcane/compat) are drawn here the way
+   the old theme drew them, and the pieces added later (status boards, the hero sheet, the guide) take the same
+   colours through the --a-* names they use. On top: small details and calm motion.
+   Effects: reduced stops what moves all the time, minimal stops every animation.
+   ========================================================= */
+body.classic {
+  --a-sky: var(--bg);
+  --a-sky-2: var(--bg-2);
+  --a-glass: var(--tint-1);
+  --a-glass-hi: var(--tint-3);
+  --a-glass-solid: var(--panel-solid);
+  --a-edge: var(--line);
+  --a-edge-hi: var(--line-hi);
+  --a-ink: var(--ink);
+  --a-ink-2: var(--ink-2);
+  --a-mist: var(--muted);
+  --a-faint: var(--faint);
+  --a-gold: var(--gold);
+  --a-gold-hi: var(--gold-hi);
+  --a-gold-lo: var(--gold-lo);
+  --a-on-gold: var(--on-gold);
+  --a-aether: var(--sky);
+  --a-arcane: var(--violet);
+  --a-rose: #ff8fc7;
+  --a-ruby: var(--danger);
+  --a-leaf: var(--ok);
+  --a-warn: var(--warn);
+  --a-hp: #e5485e;
+  --a-xp: var(--sky);
+  --a-r-common: #b6bfd2;
+  --a-r-uncommon: #6fe0a0;
+  --a-r-rare: #5b9dff;
+  --a-r-epic: #b38cff;
+  --a-r-legendary: #f0c46a;
+  --a-r-mythic: #ff6fb1;
+  --a-track: var(--track);
+  --a-shadow: var(--shadow);
+  --a-blur: 14px;
+  --a-radius: var(--radius);
+  --a-radius-sm: var(--radius-sm);
+  --a-display: var(--font-display);
+  --a-font: var(--font);
+  --c-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.classic .a-sky { display: none; }
+
+/* ---------- buttons: forged gold, a quiet secondary, outlined and text ---------- */
+body.classic .p-button { position: relative; overflow: hidden; border-radius: 10px; background: var(--gold); border-color: var(--gold); color: var(--on-gold);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 16px -10px var(--gold);
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.2s, transform 0.15s var(--c-ease); }
+body.classic .p-button:not(:disabled):hover { background: var(--gold-hi); border-color: var(--gold-hi); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 10px 22px -10px var(--gold); }
+body.classic .p-button:not(:disabled):active { transform: translateY(0) scale(0.97); }
+/* A glint runs across a gold button under the pointer */
+body.classic .p-button::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-120%); }
+body.classic .p-button:not(:disabled):hover::after { transform: translateX(120%); transition: transform 0.7s var(--c-ease); }
+body.classic :is(.p-button-secondary, .p-button-outlined, .p-button-text, .p-button-link, .p-button-danger)::after { display: none; }
+body.classic .p-button.p-button-secondary { background: var(--tint-3); border-color: var(--line); color: var(--ink); box-shadow: none; }
+body.classic .p-button.p-button-secondary:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 11%, transparent); border-color: var(--tint-border); color: var(--ink); box-shadow: none; }
+body.classic .p-button.p-button-outlined { background: transparent; border-color: color-mix(in srgb, var(--gold) 55%, transparent); color: var(--gold); box-shadow: none; }
+body.classic .p-button.p-button-outlined:not(:disabled):hover { background: color-mix(in srgb, var(--gold) 12%, transparent); border-color: var(--gold); color: var(--gold-hi); box-shadow: none; }
+body.classic .p-button.p-button-outlined.p-button-secondary { border-color: var(--tint-border); color: var(--ink-2); }
+body.classic .p-button.p-button-outlined.p-button-secondary:not(:disabled):hover { background: var(--tint-2); color: var(--ink); }
+body.classic .p-button.p-button-text, body.classic .p-button.p-button-link { background: transparent; border-color: transparent; color: var(--gold); box-shadow: none; }
+body.classic .p-button.p-button-text:not(:disabled):hover { background: color-mix(in srgb, var(--gold) 10%, transparent); color: var(--gold-hi); transform: none; }
+body.classic .p-button.p-button-text.p-button-secondary { color: var(--muted); }
+body.classic .p-button.p-button-text.p-button-secondary:not(:disabled):hover { background: var(--tint-2); color: var(--ink); }
+body.classic .p-button.p-button-link:not(:disabled):hover { text-decoration: underline; transform: none; }
+body.classic .p-button.p-button-danger { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 6px 16px -10px var(--danger); }
+body.classic .p-button.p-button-danger:not(:disabled):hover { background: color-mix(in srgb, var(--danger) 85%, #fff); border-color: color-mix(in srgb, var(--danger) 85%, #fff); color: #fff; }
+body.classic .p-button.p-button-danger:is(.p-button-outlined, .p-button-text) { background: transparent; color: var(--danger); box-shadow: none; }
+body.classic .p-button.p-button-danger.p-button-outlined { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+body.classic .p-button.p-button-danger:is(.p-button-outlined, .p-button-text):not(:disabled):hover { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+body.classic .p-button.p-button-rounded { border-radius: 99px; }
+body.classic .p-button:disabled { opacity: 0.5; box-shadow: none; }
+body.classic .p-button-badge { background: var(--on-gold); color: var(--gold); }
+
+/* ---------- segmented choices and screen tabs ---------- */
+body.classic .p-selectbutton { padding: 4px; gap: 4px; border-radius: 12px; background: var(--tint-1); border: 1px solid var(--line); }
+body.classic .p-togglebutton { position: relative; border-radius: 8px; color: var(--muted); transition: color 0.2s, background 0.2s, box-shadow 0.2s; }
+body.classic .p-togglebutton:not(:disabled):hover { color: var(--ink); background: var(--tint-2); }
+body.classic .p-togglebutton.p-togglebutton-checked { color: var(--ink); background: var(--tint-3); box-shadow: inset 0 0 0 1px var(--tint-border), 0 4px 12px -8px rgba(0, 0, 0, 0.6); }
+body.classic .p-togglebutton-checked .pi { color: var(--gold); }
+/* The tabs at the top of a screen sit on the page, with a gold line under the open one */
+body.classic .p-selectbutton.page-tabs { background: none; border: 0; padding: 0; gap: 6px; }
+body.classic .page-tabs .p-togglebutton { padding: 9px 18px; font-size: 1.02rem; }
+body.classic .page-tabs .p-togglebutton.p-togglebutton-checked::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -5px; height: 2px; border-radius: 2px;
+  background: var(--gold-grad); box-shadow: 0 0 10px -1px var(--gold); animation: c-grow 0.35s var(--c-ease); }
+@keyframes c-grow { from { transform: scaleX(0); } }
+@media (max-width: 600px) {
+  body.classic .p-selectbutton.page-tabs { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+  body.classic .p-selectbutton.page-tabs::-webkit-scrollbar { display: none; }
+  body.classic .page-tabs .p-togglebutton { padding: 8px 12px; }
+  body.classic .page-tabs .p-togglebutton-content { flex-direction: row; font-size: 13.5px; }
+}
+
+/* ---------- switches ---------- */
+body.classic .p-toggleswitch-slider { background: var(--track); box-shadow: inset 0 0 0 1px var(--line); }
+body.classic .p-toggleswitch-handle { clip-path: none; border-radius: 50%; background: var(--ink-2); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+body.classic .p-toggleswitch-checked .p-toggleswitch-slider { background: var(--gold); box-shadow: none; }
+body.classic .p-toggleswitch-checked .p-toggleswitch-handle { background: var(--on-gold); }
+body.classic .p-toggleswitch-input:focus-visible + .p-toggleswitch-slider { outline-color: var(--gold); }
+
+/* ---------- windows, confirmations, the drawer ---------- */
+body.classic .p-dialog { background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.8); }
+body.classic .p-dialog-mask.p-overlay-mask { background: rgba(5, 4, 10, 0.62); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+:root[data-theme="light"] body.classic .p-dialog-mask.p-overlay-mask { background: rgba(60, 45, 20, 0.35); }
+:root[data-theme="light"] body.classic .p-dialog { box-shadow: 0 30px 70px -24px rgba(70, 50, 20, 0.45); }
+body.classic .p-dialog-close:hover { background: var(--tint-3); color: var(--ink); }
+body.classic .a-confirm-gem { clip-path: none; border-radius: 14px; width: 46px; height: 46px; background: var(--gold-grad); color: var(--on-gold); box-shadow: 0 8px 20px -10px var(--gold); }
+body.classic .a-confirm.danger .a-confirm-gem { background: linear-gradient(135deg, #ff9b8c, var(--danger) 60%); color: #fff; box-shadow: 0 8px 20px -10px var(--danger); }
+body.classic .p-drawer { background: var(--panel-solid); color: var(--ink); }
+body.classic .p-drawer-left { border-right-color: var(--line); }
+
+/* ---------- notices ---------- */
+body.classic .p-toast-message { background: var(--glass); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); box-shadow: inset 3px 0 0 var(--gold), var(--shadow); }
+body.classic .p-toast-message-success { box-shadow: inset 3px 0 0 var(--ok), var(--shadow); }
+body.classic .p-toast-message-warn { box-shadow: inset 3px 0 0 var(--warn), var(--shadow); }
+body.classic .p-toast-message-error { box-shadow: inset 3px 0 0 var(--danger), var(--shadow); }
+body.classic .p-toast-message-info { box-shadow: inset 3px 0 0 var(--sky), var(--shadow); }
+body.classic .a-toast-more { background: var(--panel-solid); color: var(--gold); border-color: var(--line-hi); }
+
+/* ---------- hints: the old look, with a small point ---------- */
+body.classic .p-tooltip { --tip-bg: var(--panel-solid); --tip-rim: var(--line-hi); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5)); }
+:root[data-theme="light"] body.classic .p-tooltip { filter: drop-shadow(0 8px 18px rgba(70, 50, 20, 0.25)); }
+body.classic .p-tooltip .p-tooltip-text { border-radius: 10px; padding: 7px 10px; font: 400 12.5px/1.45 var(--font); color: var(--ink); box-shadow: none; }
+body.classic .p-tooltip.rich-tip .p-tooltip-text { padding: 10px 12px; }
+body.classic .rich-tip .tt-title { font: 400 14.5px/1.2 var(--font-display); color: var(--gold-hi); }
+body.classic .rich-tip .tt-sub { font-size: 11px; letter-spacing: 0.06em; color: var(--muted); margin-top: 2px; }
+body.classic .rich-tip .tt-body { color: var(--muted); margin-top: 6px; }
+body.classic .rich-tip .tt-lines { margin-top: 8px; padding-top: 8px; gap: 2px; border-top-color: var(--line); }
+body.classic .rich-tip .tt-lines .ok { color: var(--tag-ok); }
+body.classic .rich-tip .tt-lines .bad { color: var(--tag-bad); }
+
+/* ---------- fields, drop-downs and numbers ---------- */
+body.classic :is(.p-inputtext, .p-textarea, .p-select) { background: var(--well); border-color: var(--line); border-radius: 10px; color: var(--ink); }
+body.classic :is(.p-inputtext, .p-textarea):hover, body.classic .p-select:not(.p-disabled):hover { border-color: var(--tint-border); }
+body.classic :is(.p-inputtext, .p-textarea):focus, body.classic .p-select-open { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent); }
+body.classic :is(.p-select-overlay, .p-popover) { background: var(--panel-solid); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.7); }
+:root[data-theme="light"] body.classic :is(.p-select-overlay, .p-popover) { box-shadow: 0 20px 50px -20px rgba(70, 50, 20, 0.4); }
+body.classic .p-select-option { border-radius: 8px; }
+body.classic .p-select-option.p-focus { background: var(--tint-3); }
+body.classic .p-select-option-selected { color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+body.classic .p-inputnumber-button { clip-path: none; border-radius: 10px; background: var(--tint-3); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+body.classic .p-inputnumber-button:hover:not(:disabled) { background: var(--gold); color: var(--on-gold); }
+
+/* ---------- sliders ---------- */
+body.classic .p-slider-input::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--gold) var(--p), var(--track) var(--p)); box-shadow: inset 0 0 0 1px var(--line); }
+body.classic .p-slider-input::-moz-range-track { height: 6px; background: var(--track); }
+body.classic .p-slider-input::-moz-range-progress { height: 6px; background: var(--gold); }
+body.classic .p-slider-input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -6px; clip-path: none; border-radius: 50%; background: var(--panel-solid); box-shadow: inset 0 0 0 4px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.4); }
+body.classic .p-slider-input::-moz-range-thumb { width: 18px; height: 18px; clip-path: none; border-radius: 50%; background: var(--panel-solid); box-shadow: inset 0 0 0 4px var(--gold), 0 2px 6px rgba(0, 0, 0, 0.4); }
+
+/* ---------- menus ---------- */
+body.classic .p-menu .p-popover-content { padding: 6px; }
+body.classic .p-menu-item { border-radius: 8px; font-family: var(--font); color: var(--ink-2); }
+body.classic .p-menu-item:hover, body.classic .p-menu-item:focus-visible { background: var(--tint-3); color: var(--ink); }
+body.classic .mi-icon { clip-path: none; border-radius: 8px; width: 28px; height: 28px; background: var(--tint-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--gold); }
+body.classic .p-menu-item:hover .mi-icon { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+body.classic .p-menu-separator { background: var(--line); }
+
+/* ---------- badges, tags, progress, tabs and steps ---------- */
+body.classic .p-badge { clip-path: none; border-radius: 99px; background: var(--gold); color: var(--on-gold); }
+body.classic .p-badge-info { background: var(--sky); color: #062033; }
+body.classic .p-badge-secondary { background: var(--tint-3); color: var(--ink); }
+body.classic .p-tag { border-radius: 8px; background: var(--tint-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); }
+body.classic .p-tag-success { color: var(--tag-ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+body.classic .p-tag-danger { color: var(--tag-bad); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+body.classic .p-progressbar { height: 10px; background: var(--track); box-shadow: inset 0 0 0 1px var(--line); }
+body.classic .p-progressbar-value { background: var(--gold-grad); box-shadow: none; }
+body.classic .p-tablist-tab-list { border-bottom-color: var(--line); }
+body.classic .p-tab { color: var(--muted); transition: color 0.2s; }
+body.classic .p-tab:hover, body.classic .p-tab-active { color: var(--ink); }
+body.classic .p-tab-active::after { left: 0; right: 0; background: var(--gold); box-shadow: none; animation: c-grow 0.3s var(--c-ease); }
+body.classic .p-step-number { clip-path: none; border-radius: 50%; width: 30px; height: 30px; background: var(--tint-3); box-shadow: inset 0 0 0 1px var(--line); }
+body.classic :is(.p-step-active, .p-step-done) .p-step-number { background: var(--gold); color: var(--on-gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent); }
+body.classic :is(.p-step-done, .p-step-active) .p-stepper-separator { background: var(--gold); }
+
+/* ---------- pieces added after the classic look, in its shapes: rounded squares instead of hexagons ---------- */
+body.classic :is(.s-board .crest, .guide .ico, .grand .crest) { clip-path: none; border-radius: 12px; height: auto; aspect-ratio: 1; box-shadow: inset 0 0 0 1px var(--line); }
+body.classic .s-board .crest { width: 42px; background: color-mix(in srgb, var(--gold) 12%, var(--tint-2)); }
+body.classic .s-board .plate { border-radius: var(--radius); background: var(--panel); border-color: var(--line); box-shadow: var(--shadow); }
+body.classic .s-board .plate:hover { border-color: var(--line-hi); }
+body.classic .s-board .plate.on { border-color: var(--gold); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%), var(--panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent), var(--shadow); }
+body.classic .s-board .plate .txt b { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em; }
+body.classic .s-board .pip { background: var(--gold); color: var(--on-gold); }
+body.classic .s-board .side { background: var(--panel-solid); border-color: var(--line); border-radius: var(--radius); }
+body.classic .s-board .side header b { font: 400 17px var(--font-display); letter-spacing: 0.04em; text-transform: none; color: var(--ink); }
+body.classic .s-board .here { font: 400 15px var(--font-display); letter-spacing: 0.04em; text-transform: none; color: var(--gold); }
+body.classic .guide .gem { clip-path: none; border-radius: 9px; width: 28px; height: 28px; background: var(--gold-grad); color: var(--on-gold); }
+body.classic .guide .ico { width: 30px; background: color-mix(in srgb, var(--gold) 12%, transparent); }
+body.classic .guide :is(li.r0, li.r1) .ico { background: var(--gold); color: var(--on-gold); }
+body.classic .portrait .halo { display: none; }
+
+/* ---------- details: cards answer the pointer, tiles lift, bars shine ---------- */
+body.classic :is(.panel, .card) { transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s var(--c-ease); }
+body.classic .panel:hover { border-color: color-mix(in srgb, var(--gold) 14%, var(--line)); }
+body.classic .tile { transition: transform 0.2s var(--c-ease), filter 0.2s; }
+body.classic .tile:not(.empty):hover { transform: translateY(-2px) scale(1.05); filter: brightness(1.1); }
+body.classic .bar > i { position: relative; overflow: hidden; }
+body.classic .bar > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent); transform: translateX(-100%);
+  animation: c-shine 3.6s ease-in-out infinite; }
+@keyframes c-shine { 60%, 100% { transform: translateX(100%); } }
+body.classic .nav-item { transition: background 0.18s, color 0.18s, padding 0.2s var(--c-ease); }
+body.classic .nav-item:hover:not(.active) { padding-inline-start: 13px; }
+body.classic .nav-item .nav-icon { transition: transform 0.2s var(--c-ease), border-color 0.2s; }
+body.classic .nav-item:hover .nav-icon { transform: scale(1.08); border-color: color-mix(in srgb, var(--gold) 30%, var(--line)); }
+body.classic .nav-item.active::before { animation: c-rise-bar 0.3s var(--c-ease); }
+@keyframes c-rise-bar { from { transform: scaleY(0); } }
+
+/* ---------- screens and what opens in them arrive softly ---------- */
+body.classic .view > div > :is(.panel, .card, .banner, .two-col, .s-board, .grid-wide, .grid-cards, .guide, section) { animation: c-in 0.5s var(--c-ease) both; }
+body.classic .view > div > :nth-child(2) { animation-delay: 0.05s; }
+body.classic .view > div > :nth-child(3) { animation-delay: 0.1s; }
+body.classic .view > div > :nth-child(n + 4) { animation-delay: 0.15s; }
+body.classic :is(.page-tabs ~ *, .p-tabpanel, .s-board > .stage, .s-board .side-body) { animation: c-in 0.4s var(--c-ease) both; }
+@keyframes c-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- effects setting and reduced motion ---------- */
+body.classic.fx-reduced .bar > i::after { animation: none; display: none; }
+body.classic.fx-minimal *, body.classic.fx-minimal *::before, body.classic.fx-minimal *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body.classic *, body.classic *::before, body.classic *::after { animation: none !important; transition-duration: 0.01s !important; }
+}
