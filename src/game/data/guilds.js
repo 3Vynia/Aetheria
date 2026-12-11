@@ -203,6 +203,11 @@ function makeGuild(rng, shape, i, tier, taken) {
       emblem = pick(rng, tries < 20 ? EMBLEMS_BY[flavour] : Object.keys(EMBLEMS))
       if (!used.has(group + emblem) && !usedEmblems.has(emblem)) break
     }
+    // Luck can miss the last few free emblems: then one of those is taken on purpose, so no two guilds share one
+    if (usedEmblems.has(emblem)) {
+      const free = Object.keys(EMBLEMS).filter(e => !usedEmblems.has(e))
+      if (free.length) emblem = pick(rng, free)
+    }
     used.add(group + emblem); usedEmblems.add(emblem)
     let leader
     do leader = rollName(rng, rng() < 0.5 ? 'he' : 'she')
