@@ -40,7 +40,6 @@ import GameIcon from './components/GameIcon.vue'
 import ItemTile from './components/ItemTile.vue'
 import OfflineSummary from './components/OfflineSummary.vue'
 import GrandMoment from './components/GrandMoment.vue'
-import ScreenGuide from './components/ScreenGuide.vue'
 import TitleScreen from './components/TitleScreen.vue'
 import BottomNav from './components/BottomNav.vue'
 import TutorialCoach from './components/TutorialCoach.vue'
@@ -359,7 +358,6 @@ function startAdventure() {
 
         <section id="content" ref="content" class="view" tabindex="-1" :aria-label="title">
           <TutorialCoach />
-          <ScreenGuide />
           <router-view v-slot="{ Component }">
             <transition name="page" mode="out-in">
               <component :is="Component" :key="route.fullPath" />

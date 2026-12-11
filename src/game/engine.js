@@ -26,7 +26,6 @@ import { guildLeague } from './guildLeague.js'
 import { aetherTree } from './aetherTree.js'
 import { guildFallen } from './guildFallen.js'
 import { hunt, huntState } from './hunt.js'
-import { guide } from './guide.js'
 import { codex, codexState } from './codex.js'
 import { repairNumbers } from './saveGuard.ts'
 import { readSave, writeSave, adoptPlain, admitImported } from './saveFile.ts'
@@ -828,6 +827,6 @@ export const G = {
   },
 }
 
-Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, hunt, guide, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
+Object.assign(G, races, inventory, skilling, combat, progress, systems, meta, ascension, collection, omens, companions, weekly, relicForge, journal, fighting, company, tavernGames, guilds, affairs, guildMaster, guildHall, guildLeague, aetherTree, guildFallen, hunt, codex, slayer, church, home, bar, farm, thief, festivals, crown, routines, techniques, realm, unlocks, echoes, records, mythics)
 
 export { SKILLS, ITEMS }

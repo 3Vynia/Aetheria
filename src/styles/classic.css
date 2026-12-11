@@ -179,7 +179,7 @@ body.classic :is(.p-step-active, .p-step-done) .p-step-number { background: var(
 body.classic :is(.p-step-done, .p-step-active) .p-stepper-separator { background: var(--gold); }
 
 /* ---------- pieces added after the classic look, in its shapes: rounded squares instead of hexagons ---------- */
-body.classic :is(.s-board .crest, .guide .ico, .grand .crest) { clip-path: none; border-radius: 12px; height: auto; aspect-ratio: 1; box-shadow: inset 0 0 0 1px var(--line); }
+body.classic :is(.s-board .crest, .grand .crest) { clip-path: none; border-radius: 12px; height: auto; aspect-ratio: 1; box-shadow: inset 0 0 0 1px var(--line); }
 body.classic .s-board .crest { width: 42px; background: color-mix(in srgb, var(--gold) 12%, var(--tint-2)); }
 body.classic .s-board .plate { border-radius: var(--radius); background: var(--panel); border-color: var(--line); box-shadow: var(--shadow); }
 body.classic .s-board .plate:hover { border-color: var(--line-hi); }
@@ -189,9 +189,6 @@ body.classic .s-board .pip { background: var(--gold); color: var(--on-gold); }
 body.classic .s-board .side { background: var(--panel-solid); border-color: var(--line); border-radius: var(--radius); }
 body.classic .s-board .side header b { font: 400 17px var(--font-display); letter-spacing: 0.04em; text-transform: none; color: var(--ink); }
 body.classic .s-board .here { font: 400 15px var(--font-display); letter-spacing: 0.04em; text-transform: none; color: var(--gold); }
-body.classic .guide .gem { clip-path: none; border-radius: 9px; width: 28px; height: 28px; background: var(--gold-grad); color: var(--on-gold); }
-body.classic .guide .ico { width: 30px; background: color-mix(in srgb, var(--gold) 12%, transparent); }
-body.classic .guide :is(li.r0, li.r1) .ico { background: var(--gold); color: var(--on-gold); }
 body.classic .portrait .halo { display: none; }
 
 /* ---------- details: cards answer the pointer, tiles lift, bars shine ---------- */
@@ -211,7 +208,7 @@ body.classic .nav-item.active::before { animation: c-rise-bar 0.3s var(--c-ease)
 @keyframes c-rise-bar { from { transform: scaleY(0); } }
 
 /* ---------- screens and what opens in them arrive softly ---------- */
-body.classic .view > div > :is(.panel, .card, .banner, .two-col, .s-board, .grid-wide, .grid-cards, .guide, section) { animation: c-in 0.5s var(--c-ease) both; }
+body.classic .view > div > :is(.panel, .card, .banner, .two-col, .s-board, .grid-wide, .grid-cards, section) { animation: c-in 0.5s var(--c-ease) both; }
 body.classic .view > div > :nth-child(2) { animation-delay: 0.05s; }
 body.classic .view > div > :nth-child(3) { animation-delay: 0.1s; }
 body.classic .view > div > :nth-child(n + 4) { animation-delay: 0.15s; }
