@@ -87,6 +87,14 @@
 :root:not([data-theme="light"]) body.arcane .view > div > :nth-child(n + 5) { animation-delay: 0.4s; }
 @keyframes m-in { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } }
 
+/* ---------- the same rise for whatever opens later: a tab's page, a board's section, a window, a menu ---------- */
+:root:not([data-theme="light"]) body.arcane :is(.page-tabs ~ *, .p-tabpanel, .s-board > .stage, .s-board > .body, .s-board .side-body) { animation: m-in 0.6s var(--m-ease) both; }
+:root:not([data-theme="light"]) body.arcane .page-tabs ~ :nth-child(n + 3) { animation-delay: 0.06s; }
+:root:not([data-theme="light"]) body.arcane .page-tabs ~ :nth-child(n + 4) { animation-delay: 0.12s; }
+:root:not([data-theme="light"]) .a-dlg-enter-active .p-dialog { animation: m-pop 0.45s var(--m-ease) both; }
+:root:not([data-theme="light"]) body.arcane :is(.p-popover, .p-select-overlay) { animation: m-pop 0.28s var(--m-ease) both; }
+@keyframes m-pop { from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(6px); } }
+
 /* ---------- type: big and tight; labels in glass pills ---------- */
 :root:not([data-theme="light"]) body.arcane .banner-title { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; font-variant: normal; }
 :root:not([data-theme="light"]) body.arcane .topbar-title { font-size: 24px; font-weight: 800; letter-spacing: -0.035em; font-variant: normal; }
@@ -209,7 +217,9 @@
 :root:not([data-theme="light"]) body.arcane:is(.fx-reduced, .fx-minimal) .sidebar { background: rgba(9, 11, 20, 0.72); }
 /* Minimal: nothing moves */
 :root:not([data-theme="light"]) body.arcane.fx-minimal .a-sky::before { animation: none; }
+:root:not([data-theme="light"]) body.arcane.fx-minimal :is(.page-tabs ~ *, .p-tabpanel, .s-board > .stage, .s-board > .body, .s-board .side-body, .p-popover, .p-select-overlay) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-theme="light"]) .a-sky::after { display: none; }
-  :root:not([data-theme="light"]) .a-sky::before, :root:not([data-theme="light"]) body.arcane .view > div > * { animation: none !important; }
+  :root:not([data-theme="light"]) .a-sky::before, :root:not([data-theme="light"]) body.arcane .view > div > *,
+  :root:not([data-theme="light"]) body.arcane :is(.page-tabs ~ *, .p-tabpanel, .s-board > .stage, .s-board > .body, .s-board .side-body, .p-popover, .p-select-overlay, .p-dialog) { animation: none !important; }
 }
