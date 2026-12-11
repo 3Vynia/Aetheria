@@ -3581,6 +3581,9 @@ export default {
   },
 
   tavern: {
+    workIdle: "Put the idle to work", workIdleTip: "Each idle hand, or one stuck without materials, takes the highest task they know whose materials you have.", workedIdle: "Back to work: {n}", workedNone: "Nobody idle can work now: materials or levels are missing.",
+    perHourOf: "{item} per hour: {n}", candNew: "A new specialty for your staff", candFaster: "Faster than {name}", deliverReady: "Deliver all ready", deliveredReady: "Orders delivered: {n} · {gold} gold",
+    getsFrom: "From", patienceLeft: "Patience left", repNext: "Next level: {n}/{max}", repMax: "Bonus at its highest", drinkActive: "Active",
     figures: { played: "Games", won: "Won", net: "Balance", recent: "Last results", best: "Best", steady: "Steady hand", hands: "Per swap" },
     bet: { min: "Min", max: "Max", limit: "This tavern takes bets up to {n} gold", tableLimit: "This rival wrestles for up to {n} gold" },
     diceBadge: "Double six pays ×3",
@@ -3638,6 +3641,7 @@ export default {
     nextVet: 'Grows seasoned at level {n}', veteran: 'Seasoned veteran',
     promote: 'Promote to {rarity}', promoted: '<b>{name}</b> is promoted to {rarity}', promoteNeeds: 'Needs level {lvl}, {tokens} tokens and {gold} gold.', promoteTavern: 'The tavern must first be {name}.',
     trip: {
+      backAt: "Back at {time}", bestCrew: "Best crew", bestCrewTip: "Fills the free places with whoever raises the odds most", likeLast: "Same as last trip", likeLastTip: "Same destination, length and crew as the last trip, for whoever is free",
       underWay: 'On the road ({n})', back: 'Back in {time}', repeat: 'Repeat on return', repeating: 'Repeats', repeatTip: 'When they return, the same crew sets out again if everyone is fit.',
       recall: 'Call back', recallTip: 'They come back now, with nothing.', destinations: 'Destinations', knows: '{name} knows this ground', planner: 'Plan an expedition',
       crew: 'Crew', drop: 'Remove {name} from the crew', freeSlot: 'Free place', choose: 'Who can go',

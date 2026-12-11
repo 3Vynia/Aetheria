@@ -3581,6 +3581,9 @@ export default {
   },
 
   tavern: {
+    workIdle: "Poner a trabajar a los parados", workIdleTip: "Cada trabajador parado, o atascado sin materiales, toma la tarea más alta que sepa hacer y de la que tengas materiales.", workedIdle: "A trabajar: {n}", workedNone: "Ningún parado puede trabajar ahora: faltan materiales o nivel.",
+    perHourOf: "{item} por hora: {n}", candNew: "Una especialidad nueva para tu personal", candFaster: "Más rápido que {name}", deliverReady: "Entregar todos los listos", deliveredReady: "Pedidos entregados: {n} · {gold} de oro",
+    getsFrom: "Se consigue en", patienceLeft: "Paciencia restante", repNext: "Siguiente nivel: {n}/{max}", repMax: "Bonificación al máximo", drinkActive: "Activa",
     figures: { played: "Partidas", won: "Ganadas", net: "Saldo", recent: "Últimos resultados", best: "Récord", steady: "Pulso", hands: "Por cruce" },
     bet: { min: "Mín.", max: "Máx.", limit: "Esta taberna acepta apuestas de hasta {n} de oro", tableLimit: "Este rival apuesta como mucho {n} de oro" },
     diceBadge: "Doble seis paga ×3",
@@ -3638,6 +3641,7 @@ export default {
     nextVet: 'Se curte al nivel {n}', veteran: 'Veterano curtido',
     promote: 'Ascender a {rarity}', promoted: '<b>{name}</b> asciende a {rarity}', promoteNeeds: 'Requiere nivel {lvl}, {tokens} fichas y {gold} de oro.', promoteTavern: 'La taberna debe ser antes {name}.',
     trip: {
+      backAt: "Vuelven a las {time}", bestCrew: "Mejor tripulación", bestCrewTip: "Llena los huecos libres con quien más sube las probabilidades", likeLast: "Igual que el último viaje", likeLastTip: "Mismo destino, duración y tripulación que el último viaje, con quien esté libre",
       underWay: 'En camino ({n})', back: 'Vuelven en {time}', repeat: 'Repetir al volver', repeating: 'Repite', repeatTip: 'Al volver, el mismo grupo sale otra vez si todos están sanos.',
       recall: 'Hacer volver', recallTip: 'Vuelven ya, sin botín.', destinations: 'Destinos', knows: '{name} conoce este terreno', planner: 'Preparar expedición',
       crew: 'Grupo', drop: 'Quitar a {name} del grupo', freeSlot: 'Hueco libre', choose: 'Quién puede ir',

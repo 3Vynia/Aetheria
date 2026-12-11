@@ -166,6 +166,21 @@ export const systems = {
     const w = this.s.tavern.workers.find(x => x.uid === uid)
     if (w) { w.task = null; w.status = 'idle' }
   },
+  // The task a worker would do best now: the highest one they know whose materials are at hand
+  bestTaskFor(w) {
+    const lvl = this.workerLevel(w)
+    return this.workerActions(w).filter(a => !a.festival && a.lvl <= lvl && this.hasItems(a.in)).reduce((b, a) => (!b || a.lvl > b.lvl ? a : b), null)
+  },
+  // Every hand of the staff standing idle or stuck without materials takes the best task they can do
+  assignIdle() {
+    let n = 0
+    for (const w of this.s.tavern.workers) {
+      if (w.exp || w.injured > 0 || !SPECIALTIES[w.spec].skill || (w.task && w.status !== 'nomat')) continue
+      const a = this.bestTaskFor(w)
+      if (a && a.id !== w.task?.action && this.assign(w.uid, a.id)) n++
+    }
+    return n
+  },
   wagesPerHour() { return this.s.tavern.workers.filter(w => w.task && w.status === 'working').reduce((s, w) => s + this.workerWage(w), 0) },
   updateWorkers(dt) {
     for (const w of this.s.tavern.workers) {
@@ -284,8 +299,25 @@ export const systems = {
     this.ensureTrips()
     const trip = { uid: (tv.uid = (tv.uid || 0) + 1), exp: expId, hours: dur.hours, mult: dur.mult, durIdx, t: dur.hours * 3600, total: dur.hours * 3600, crew: crew.map(r => ({ ...r })), repeat: !!repeat }
     tv.trips.push(trip)
+    tv.lastTrip = { exp: expId, durIdx, crew: crew.map(r => ({ ...r })) }
     for (const r of crew) if (r.k === 'w') { const w = this.hand(r); w.task = null; w.exp = { trip: trip.uid }; w.status = 'expedition' }
     return trip
+  },
+  // The strongest crew free to go: each place goes to whoever raises the odds most
+  bestCrew(ex) {
+    const free = this.crewChoices().filter(r => this.handFree(r))
+    const crew = []
+    while (crew.length < this.crewSize()) {
+      let best = null, top = -1
+      for (const r of free) {
+        if (crew.includes(r)) continue
+        const v = this.expeditionChance([...crew, r], ex) + this.handLevel(r) * 1e-6
+        if (v > top) { top = v; best = r }
+      }
+      if (!best) break
+      crew.push(best)
+    }
+    return crew
   },
   // Calling a crew home early: they come back empty-handed
   recallTrip(uid) {
@@ -495,6 +527,12 @@ export const systems = {
     this.s.stats.orders = (this.s.stats.orders || 0) + 1
     this.log('scroll-unfurled', 'log.order', { n: o.qty, item: '@item:' + o.item })
     return true
+  },
+  // Hand in every order whose goods are already in the bag
+  deliverReady() {
+    let n = 0, gold = 0
+    this.s.tavern.orders.forEach((o, i) => { const g = o.gold; if (this.deliverOrder(i)) { n++; gold += g } })
+    return { n, gold }
   },
   rerollOrder(i) {
     const tv = this.s.tavern

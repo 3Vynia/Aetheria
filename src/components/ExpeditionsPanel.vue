@@ -87,6 +87,16 @@ function send() {
     crew.value = []
   }
 }
+// The strongest crew free right now for the chosen destination
+const best = computed(() => (void props.now, void choices.value, G.bestCrew(ex.value)))
+// The last trip sent, to plan the same one again with whoever of that crew is free
+const last = computed(() => (tv.value.lastTrip && EXPEDITIONS.some(e => e.id === tv.value.lastTrip.exp) ? tv.value.lastTrip : null))
+const lastFree = computed(() => (void props.now, (last.value?.crew || []).filter(r => handOf(r) && G.handFree(r)).slice(0, size.value)))
+function likeLast() {
+  dest.value = last.value.exp
+  durIdx.value = EXPEDITION_DURATIONS[last.value.durIdx] ? last.value.durIdx : 1
+  crew.value = lastFree.value.map(r => ({ ...r }))
+}
 // Companions met along the way who know this ground, shown on the destination
 const homeOf = id => Object.keys(UNIQUE_MERCS).filter(u => UNIQUE_MERCS[u].home === id && G.companyMember(u))
 const expName = id => EXPEDITIONS.find(e => e.id === id)?.name || id
@@ -114,7 +124,7 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
             <ItemTile :icon="EXPEDITIONS.find(e => e.id === trip.exp)?.icon" tint="#3f7a6a" size="md" :tip="false" />
             <div class="grow" style="min-width:0">
               <div class="card-name">{{ expName(trip.exp) }}</div>
-              <div class="card-sub tnum">{{ $t('tavern.trip.back', { time: fmtClock(Math.max(0, trip.t)) }) }}</div>
+              <div class="card-sub tnum">{{ $t('tavern.trip.back', { time: fmtClock(Math.max(0, trip.t)) }) }} · {{ $t('tavern.trip.backAt', { time: fmtHour(now + Math.max(0, trip.t) * 1000) }) }}</div>
             </div>
             <span v-if="trip.repeat" class="tag arcane" v-tooltip.top="$t('tavern.trip.repeatTip')"><i class="pi pi-replay" /> {{ $t('tavern.trip.repeating') }}</span>
           </div>
@@ -169,6 +179,12 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
 
         <div>
           <div class="row small muted"><span class="grow">{{ $t('tavern.trip.crew') }}</span><span class="tnum">{{ crew.length }} / {{ size }}</span></div>
+          <div class="row crew-tools">
+            <Button :label="$t('tavern.trip.bestCrew')" icon="pi pi-users" size="small" severity="secondary" outlined class="grow" :disabled="!best.length"
+              v-tooltip.top="$t('tavern.trip.bestCrewTip')" @click="crew = best.map(r => ({ ...r }))" />
+            <Button v-if="last" :label="$t('tavern.trip.likeLast')" icon="pi pi-replay" size="small" severity="secondary" outlined class="grow" :disabled="!lastFree.length"
+              v-tooltip.top="$t('tavern.trip.likeLastTip')" @click="likeLast" />
+          </div>
           <div class="slots">
             <template v-for="i in size" :key="i">
               <button v-if="crew[i - 1]" type="button" class="slot filled" :aria-label="$t('tavern.trip.drop', { name: nameOf(crew[i - 1]) })" @click="togglePick(crew[i - 1])">
@@ -312,4 +328,5 @@ const savedBy = (r, e) => { const c = (r.crew || []).find(x => G.handKey(x) === 
   .dests, .reports, .trips { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .dest { transition: none; } }
+.crew-tools { gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 </style>

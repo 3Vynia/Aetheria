@@ -2,7 +2,7 @@
 export default {
   ko: 90,
   ja: 90,
-  zh: 100,
+  zh: 99,
   pt: 11,
   ru: 5,
   de: 7,
