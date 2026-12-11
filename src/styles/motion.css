@@ -79,6 +79,22 @@
 :root:not([data-theme="light"]) body.arcane .banner { background: radial-gradient(640px 240px at 0% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%),
   radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(0.1 * var(--spot))), transparent 60%), linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 40%), rgba(8, 10, 18, 0.5); }
 
+/* ---------- crystal glass: a light edge along the top and left, as if lit from above, on every panel and every box inside one.
+   The boxes inside need no blur of their own: they already sit on a blurred panel ---------- */
+:root:not([data-theme="light"]) body.arcane :is(.panel, .card, .banner, .group-head, .guild) {
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(255, 255, 255, 0.04), 0 30px 60px -30px rgba(0, 0, 0, 0.8); }
+:root:not([data-theme="light"]) body.arcane :is(.answer, .backup, .bait, .banner-result, .base, .bonus, .choice, .chronicle, .clues, .compare, .duel, .ending, .fair-reward, .fb-report, .fchip, .feed-list, .figure, .gear, .group-btn, .growth, .hand-chip, .inv-slot, .lc-tip, .maker-link, .member, .merc, .offer, .offering, .os-chip, .os-moment, .pack, .party-member, .path, .pay, .profile, .puzzle, .q-row, .relic, .rule, .run, .rung, .score, .set, .side, .sizeup, .slot, .start-opt, .state, .step, .sum, .summary, .task, .tb-count, .tier, .title-opt, .translator, .turn, .type-btn, .verdict, .vision-sample, .weapon, .where, .big-stats > div, .guide li, .s-board .plate) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 45%), rgba(10, 12, 22, 0.42);
+  border-radius: 18px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(255, 255, 255, 0.03), 0 12px 28px -18px rgba(0, 0, 0, 0.8);
+  transition: border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--m-ease); }
+@media (hover: hover) {
+  :root:not([data-theme="light"]) body.arcane :is(.answer, .backup, .bait, .banner-result, .base, .bonus, .choice, .chronicle, .clues, .compare, .duel, .ending, .fair-reward, .fb-report, .fchip, .feed-list, .figure, .gear, .group-btn, .growth, .hand-chip, .inv-slot, .lc-tip, .maker-link, .member, .merc, .offer, .offering, .os-chip, .os-moment, .pack, .party-member, .path, .pay, .profile, .puzzle, .q-row, .relic, .rule, .run, .rung, .score, .set, .side, .sizeup, .slot, .start-opt, .state, .step, .sum, .summary, .task, .tb-count, .tier, .title-opt, .translator, .turn, .type-btn, .verdict, .vision-sample, .weapon, .where, .big-stats > div, .guide li, .s-board .plate):is(button, a, [role="button"], .filled, .plate):hover {
+    border-color: rgba(255, 255, 255, 0.28); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), 0 0 26px -8px rgba(124, 92, 255, 0.7); }
+}
+:root:not([data-theme="light"]) body.arcane .gear:not(.filled) { background: rgba(255, 255, 255, 0.025); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.1); }
+:root:not([data-theme="light"]) body.arcane .big-stats b { font-family: var(--a-font); font-weight: 700; letter-spacing: -0.03em; color: #fff; }
+
 /* ---------- each screen's panels rise in, one after another ---------- */
 :root:not([data-theme="light"]) body.arcane .view > div > :is(.panel, .card, .banner, .two-col, .s-board, .grid-wide, .grid-cards) { animation: m-in 0.9s var(--m-ease) both; }
 :root:not([data-theme="light"]) body.arcane .view > div > :nth-child(2) { animation-delay: 0.1s; }
