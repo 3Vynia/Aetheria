@@ -1,9 +1,11 @@
 import { seal, open, isSealed, sealBytes, openBytes } from './vault.js'
 import { reviewSave } from './plausibility.js'
+import { tidyImported } from './importGuard.js'
 
 /*
   How a save is admitted into the game.
-  - Sealed saves (vault.js) are opened and trusted: only the game can have written them.
+  - Sealed saves (vault.js) are opened and not judged: they are taken as written by the game. Their texts
+    are still tidied when they come from outside (importGuard.js).
   - Plain JSON from the player's own browser (slots and backups from before sealing) is sealed as it is:
     no player's game is ever judged, blocked or lost by the change.
   - Plain JSON brought in from outside (old files and codes, or anything written by hand or by a
@@ -24,6 +26,7 @@ export function adoptPlain(s) {
 // the verdict, inside its seal, from then on. It is always taken in: at worst it is marked as altered
 export function admitImported(s) {
   if (!s || typeof s !== 'object') throw new Error('Invalid save')
+  tidyImported(s)
   const before = s.integrity?.status === 'altered' ? s.integrity : null
   const review = reviewSave(s)
   s.integrity = before || (review.ok
@@ -35,7 +38,7 @@ export function admitImported(s) {
 // A save as the browser keeps it (slots, backups), sealed or, from older versions, plain. `imported`
 // marks text the player brought in from outside
 export function readSave(raw, { imported = false } = {}) {
-  if (isSealed(raw)) return open(raw)
+  if (isSealed(raw)) return imported ? tidyImported(open(raw)) : open(raw)
   const s = JSON.parse(raw)
   return imported ? admitImported(s) : adoptPlain(s)
 }

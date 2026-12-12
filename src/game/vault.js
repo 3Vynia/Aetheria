@@ -8,8 +8,12 @@ import { randomBytes, utf8ToBytes } from '@noble/hashes/utils.js'
 
   Every save (in the browser, in a downloaded file, in a transfer code) is encrypted and authenticated
   with XChaCha20-Poly1305 under a 256-bit key. Changing a single character makes it refuse to open, so a
-  save cannot be read or edited by hand or by pasting it into a chatbot. A 256-bit symmetric key keeps
-  its strength against quantum computers too.
+  save cannot be read or edited by hand or by pasting it into a chatbot.
+
+  This stops casual editing, not a determined person: the key has to travel inside the game for it to
+  open its own saves, so anyone willing to dig it out of the published files can seal what they like. A
+  seal is therefore no proof that a save is safe. What comes out of one is checked like anything else
+  from outside (importGuard.js), and its texts are escaped wherever they are shown as HTML.
 
   The key is not in the source code: the official builds get it from a repository secret (SAVE_KEY),
   and local builds from .env.local. Without one, a development key is used, and the saves it seals

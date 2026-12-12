@@ -19,9 +19,8 @@ import { QUALITIES } from '../game/data/actions.js'
 import { sourceRows } from './itemSources.js'
 import { MYTHIC_TIERS } from '../game/data/mythics.js'
 import { modText } from '../i18n/mods.js'
+import { esc } from './escape.js'
 
-const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c])
 const SHOW_DELAY = 180 // a short pause so tooltips do not flicker while the mouse crosses a grid
 
 // lines: [{ text, kind?: 'ok' | 'bad' | 'gold' | 'muted', color? }]

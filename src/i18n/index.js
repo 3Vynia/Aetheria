@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n'
 
 import PROGRESS from './progress.js'
+import { esc } from '../ui/escape.js'
 
 /*
   English and Spanish are written with every change and are always complete (`required`). The other
@@ -87,8 +88,10 @@ function renameLocale(loc) {
   const words = Object.keys(map)
   i18n.global.setLocaleMessage(loc, words.length ? renameDeep(written[loc], new RegExp(`\\b(${words.join('|')})\\b`, 'g'), map) : written[loc])
 }
+// They are written into every text, some of them shown as HTML, so only a plain name is taken
+export const isStoryName = v => typeof v === 'string' && /^\p{L}[\p{L}'’ -]{0,23}$/u.test(v)
 export function applyStoryNames(names) {
-  storyNames = names
+  storyNames = Object.fromEntries(Object.entries(names || {}).filter(([, n]) => isStoryName(n)))
   for (const loc of Object.keys(written)) renameLocale(loc)
 }
 
@@ -129,4 +132,25 @@ export function tm(msg, params) {
   if (typeof msg === 'string') return te(msg) ? t(msg, resolveParams(params)) : msg
   if (msg.text) return msg.text
   return t(msg.key, resolveParams(msg.params))
+}
+
+/*
+  The same, for text shown as HTML (v-html): the translation keeps its own tags (<b>…) while every
+  parameter is escaped, since names and other values can come from a save the player brought in.
+*/
+const escParams = params => {
+  const out = {}
+  for (const [k, v] of Object.entries(params || {})) out[k] = typeof v === 'number' ? v : esc(v)
+  return out
+}
+export function tHtml(key, params) {
+  const text = t(key, escParams(resolveParams(params)))
+  // A key no language has comes back as it was given
+  return text === key ? esc(key) : text
+}
+export function tmHtml(msg, params) {
+  if (!msg) return ''
+  if (typeof msg === 'string') return te(msg) ? tHtml(msg, params) : esc(msg)
+  if (msg.text) return esc(msg.text)
+  return tHtml(msg.key, msg.params)
 }

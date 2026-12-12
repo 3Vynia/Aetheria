@@ -1,6 +1,7 @@
 import { isSealed } from './vault.js'
 import { isCreatorCode, openCreator } from './creator.js'
 import { sealForTransfer, openTransfer, admitImported, readSave } from './saveFile.js'
+import { tidyImported } from './importGuard.js'
 
 /*
   Moving a save between browsers and devices without a server:
@@ -43,7 +44,8 @@ export function isSave(s) {
 
 function validate(s) {
   if (!isSave(s)) throw new Error('Invalid save')
-  return s
+  // Codes and links can come from anyone: what they hold is kept to what the game writes
+  return tidyImported(s)
 }
 
 // Accepts a transfer code, an old base64 code, a link containing a code, or the text of a save file

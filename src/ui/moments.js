@@ -5,7 +5,8 @@ import { UNIQUE_MERCS } from '../game/data/company.js'
 import { cosmeticsForAch } from '../game/data/cosmetics.js'
 import { fmt, fmtDec } from '../game/format.js'
 import { guildName } from '../i18n/names.js'
-import { t, tm } from '../i18n/index.js'
+import { t, tm, tHtml, tmHtml } from '../i18n/index.js'
+import { esc } from './escape.js'
 
 /*
   How a moment of the game is told: the same words for the pop-up while playing and for the
@@ -14,48 +15,48 @@ import { t, tm } from '../i18n/index.js'
 */
 const area = id => AREAS.find(a => a.id === id)?.name || id
 const TELL = {
-  mythic: d => [ITEMS[d.item].icon, `${t('mythic.notify', { tier: t('mythic.tiers.' + d.tier) })} <b>${ITEMS[d.item].name}</b>`, 'myth'],
-  rare: d => [ITEMS[d.item].icon, t('toast.rare', { item: ITEMS[d.item].name }), 'rare'],
-  achievement: a => [a.icon, t('toast.achievement', { name: a.name }) + (a.gold ? ` · +${fmt(a.gold)} ${t('common.gold')}` : '') + (cosmeticsForAch(a.id) ? ` · ${t('cosmetics.unlockedToast')}` : ''), 'success'],
-  shard: s => [s.icon, t('crown.found', { shard: t(`crown.shards.${s.id}.name`) }), 'rare'],
-  ending: e => [e.icon, t('crown.endingToast', { ending: t(`crown.endings.${e.id}.name`) }), 'rare'],
-  chapter: c => [c.icon, t('toast.chapter', { name: t(`journal.chapters.${c.id}.title`) }), 'rare'],
-  quest: q => [q.icon, t('toast.quest', { name: q.name }), 'success'],
-  pet: p => [p.icon, t('toast.pet', { name: p.name }), 'rare'],
-  petEgg: () => ['cosmic-egg', t('toast.petEgg'), 'rare'],
-  petLevel: d => [d.pet.icon, t('toast.petLevel', { name: G.petName(d.pet.id), level: d.level }), 'success'],
-  petBond: d => [d.pet.icon, t('toast.petBond', { name: G.petName(d.pet.id), tier: t(`pets.bond.${d.tier}`) }), 'success'],
-  mastery: d => ['laurels-trophy', t('toast.mastery', { level: d.level, name: tm({ key: 'common.raw', params: { v: d.name } }) }), 'success'],
-  masterwork: e => ['anvil-impact', t('toast.masterwork', { item: ITEMS[e.item].name }), 'rare'],
-  hybrid: e => ['sprout', t('toast.hybrid', { name: t(`crops.${e.id}`) }), 'rare'],
-  guardian: e => ['stone-tower', t('toast.guardian', { name: t(`tower.guardians.${e.id}`) }), 'rare'],
-  guildRank: e => ['star-medal', t('guilds.rankUp', { guild: guildName(e.guild), rank: t(`guilds.ranks.${e.rank}`) }), 'success'],
-  guildTierUp: e => ['laurel-crown', t('guilds.league.tierUp', { guild: guildName(e.guild), n: e.tier }), 'rare'],
-  guildRival: e => ['crossed-swords', t(e.fallen ? 'guilds.league.rivalBack' : 'guilds.league.rivalComes', { name: e.name }), 'warn'],
-  rivalWon: e => ['crowned-skull', t('guilds.league.rivalWon', { name: e.name }), 'success'],
-  guildLeader: e => ['crowned-skull', t('guilds.master.nowLeader', { guild: guildName(e.guild) }), 'rare'],
-  bountyDone: e => ['death-skull', t(e.trophy ? 'hunt.bountyTrophy' : 'hunt.bountyDone', { name: e.name, pts: e.pts, trophy: e.trophy ? t(`hunt.epithets.${e.trophy}`) : '' }), e.trophy ? 'rare' : 'success'],
-  beastSlain: e => ['crowned-skull', t('hunt.beastSlain', { name: t(`hunt.roamers.${e.id}.name`) }), 'rare'],
-  leaderFell: e => ['crowned-skull', t(`guilds.fallen.toast.${e.fallen.fate}`, { name: e.fallen.name }), 'rare'],
-  guildSeal: e => ['laurel-crown', t('guilds.master.sealToast', { guild: guildName(e.guild), n: e.n }), 'rare'],
-  favour: e => ['holy-symbol', t('toast.favour', { n: e.level }), 'success'],
-  elite: e => [e.monster.icon, t('toast.elite', { name: t('fighting.eliteName', { kind: t(`fighting.elites.${e.kind}`), name: e.monster.name }) }), 'rare'],
-  expedition: r => [r.icon, tm({ key: r.ok ? 'toast.expeditionOk' : 'toast.expeditionFail', params: { name: r.name, exp: '@exp:' + r.exp, gold: fmt(r.gold) } }), r.ok ? 'success' : 'warn'],
-  dungeon: d => [d.dg.icon, t('toast.dungeon', { name: d.dg.name, loot: Object.entries(d.got).map(([k, n]) => `${n}× ${ITEMS[k].name}`).join(', ') || t('common.nothing') }), 'success'],
-  record: e => [e.icon, t('records.toast', { name: t(`records.names.${e.id}`), n: fmt(e.value), before: fmt(e.before) }), 'success'],
-  echo: e => ['trophy', t('echoes.toast', { name: tm({ key: 'echoes.who', params: { monster: '@monster:' + e.id } }), n: e.beaten, total: e.total }), 'success'],
-  companionQuest: m => [UNIQUE_MERCS[m.unique].icon, t('company.questToast', { name: t(`company.uniques.${m.unique}.name`) }), 'rare'],
-  overrun: e => ['death-skull', t('realm.overrunToast', { area: area(e.area) }), 'warn'],
-  cleansed: e => ['laurel-crown', t('realm.cleansedToast', { area: area(e.area), gold: fmt(e.gold) }), 'success'],
-  weeklyKill: d => [d.boss.icon, t(d.trophy ? 'toast.weeklyKill' : 'toast.weeklyKillAgain', { name: d.boss.name }), 'rare'],
-  boon: b => ['sparkles', t('toast.boon', { name: t(`omens.boons.${b.id}.name`) }), 'success'],
-  wish: w => ['burning-meteor', t('toast.wish', { wish: t(`omens.wishes.${w.id}`) }), 'rare'],
-  event: e => [e.ev.icon, tm(e.msg), 'rare'],
+  mythic: d => [ITEMS[d.item].icon, `${tHtml('mythic.notify', { tier: t('mythic.tiers.' + d.tier) })} <b>${esc(ITEMS[d.item].name)}</b>`, 'myth'],
+  rare: d => [ITEMS[d.item].icon, tHtml('toast.rare', { item: ITEMS[d.item].name }), 'rare'],
+  achievement: a => [a.icon, tHtml('toast.achievement', { name: a.name }) + (a.gold ? ` · +${fmt(a.gold)} ${t('common.gold')}` : '') + (cosmeticsForAch(a.id) ? ` · ${t('cosmetics.unlockedToast')}` : ''), 'success'],
+  shard: s => [s.icon, tHtml('crown.found', { shard: t(`crown.shards.${s.id}.name`) }), 'rare'],
+  ending: e => [e.icon, tHtml('crown.endingToast', { ending: t(`crown.endings.${e.id}.name`) }), 'rare'],
+  chapter: c => [c.icon, tHtml('toast.chapter', { name: t(`journal.chapters.${c.id}.title`) }), 'rare'],
+  quest: q => [q.icon, tHtml('toast.quest', { name: q.name }), 'success'],
+  pet: p => [p.icon, tHtml('toast.pet', { name: p.name }), 'rare'],
+  petEgg: () => ['cosmic-egg', tHtml('toast.petEgg'), 'rare'],
+  petLevel: d => [d.pet.icon, tHtml('toast.petLevel', { name: G.petName(d.pet.id), level: d.level }), 'success'],
+  petBond: d => [d.pet.icon, tHtml('toast.petBond', { name: G.petName(d.pet.id), tier: t(`pets.bond.${d.tier}`) }), 'success'],
+  mastery: d => ['laurels-trophy', tHtml('toast.mastery', { level: d.level, name: tm({ key: 'common.raw', params: { v: d.name } }) }), 'success'],
+  masterwork: e => ['anvil-impact', tHtml('toast.masterwork', { item: ITEMS[e.item].name }), 'rare'],
+  hybrid: e => ['sprout', tHtml('toast.hybrid', { name: t(`crops.${e.id}`) }), 'rare'],
+  guardian: e => ['stone-tower', tHtml('toast.guardian', { name: t(`tower.guardians.${e.id}`) }), 'rare'],
+  guildRank: e => ['star-medal', tHtml('guilds.rankUp', { guild: guildName(e.guild), rank: t(`guilds.ranks.${e.rank}`) }), 'success'],
+  guildTierUp: e => ['laurel-crown', tHtml('guilds.league.tierUp', { guild: guildName(e.guild), n: e.tier }), 'rare'],
+  guildRival: e => ['crossed-swords', tHtml(e.fallen ? 'guilds.league.rivalBack' : 'guilds.league.rivalComes', { name: e.name }), 'warn'],
+  rivalWon: e => ['crowned-skull', tHtml('guilds.league.rivalWon', { name: e.name }), 'success'],
+  guildLeader: e => ['crowned-skull', tHtml('guilds.master.nowLeader', { guild: guildName(e.guild) }), 'rare'],
+  bountyDone: e => ['death-skull', tHtml(e.trophy ? 'hunt.bountyTrophy' : 'hunt.bountyDone', { name: e.name, pts: e.pts, trophy: e.trophy ? t(`hunt.epithets.${e.trophy}`) : '' }), e.trophy ? 'rare' : 'success'],
+  beastSlain: e => ['crowned-skull', tHtml('hunt.beastSlain', { name: t(`hunt.roamers.${e.id}.name`) }), 'rare'],
+  leaderFell: e => ['crowned-skull', tHtml(`guilds.fallen.toast.${e.fallen.fate}`, { name: e.fallen.name }), 'rare'],
+  guildSeal: e => ['laurel-crown', tHtml('guilds.master.sealToast', { guild: guildName(e.guild), n: e.n }), 'rare'],
+  favour: e => ['holy-symbol', tHtml('toast.favour', { n: e.level }), 'success'],
+  elite: e => [e.monster.icon, tHtml('toast.elite', { name: t('fighting.eliteName', { kind: t(`fighting.elites.${e.kind}`), name: e.monster.name }) }), 'rare'],
+  expedition: r => [r.icon, tmHtml({ key: r.ok ? 'toast.expeditionOk' : 'toast.expeditionFail', params: { name: r.name, exp: '@exp:' + r.exp, gold: fmt(r.gold) } }), r.ok ? 'success' : 'warn'],
+  dungeon: d => [d.dg.icon, tHtml('toast.dungeon', { name: d.dg.name, loot: Object.entries(d.got).map(([k, n]) => `${n}× ${ITEMS[k].name}`).join(', ') || t('common.nothing') }), 'success'],
+  record: e => [e.icon, tHtml('records.toast', { name: t(`records.names.${e.id}`), n: fmt(e.value), before: fmt(e.before) }), 'success'],
+  echo: e => ['trophy', tHtml('echoes.toast', { name: tm({ key: 'echoes.who', params: { monster: '@monster:' + e.id } }), n: e.beaten, total: e.total }), 'success'],
+  companionQuest: m => [UNIQUE_MERCS[m.unique].icon, tHtml('company.questToast', { name: t(`company.uniques.${m.unique}.name`) }), 'rare'],
+  overrun: e => ['death-skull', tHtml('realm.overrunToast', { area: area(e.area) }), 'warn'],
+  cleansed: e => ['laurel-crown', tHtml('realm.cleansedToast', { area: area(e.area), gold: fmt(e.gold) }), 'success'],
+  weeklyKill: d => [d.boss.icon, tHtml(d.trophy ? 'toast.weeklyKill' : 'toast.weeklyKillAgain', { name: d.boss.name }), 'rare'],
+  boon: b => ['sparkles', tHtml('toast.boon', { name: t(`omens.boons.${b.id}.name`) }), 'success'],
+  wish: w => ['burning-meteor', tHtml('toast.wish', { wish: t(`omens.wishes.${w.id}`) }), 'rare'],
+  event: e => [e.ev.icon, tmHtml(e.msg), 'rare'],
   unlock: ({ list }) => [list[0].icon, list.length === 1
-    ? t('unlocks.toast', { name: t('nav.' + list[0].key), intro: t('unlocks.intro.' + list[0].key) })
-    : t('unlocks.toastMany', { names: list.map(x => t('nav.' + x.key)).join(', ') }), 'success'],
-  jailed: () => ['padlock', t('toast.jailed'), 'warn'],
-  huntStreak: e => ['flame', t('toast.huntStreak', { n: e.n, v: fmtDec(e.bonus * 100) }), 'success'],
+    ? tHtml('unlocks.toast', { name: t('nav.' + list[0].key), intro: t('unlocks.intro.' + list[0].key) })
+    : tHtml('unlocks.toastMany', { names: list.map(x => t('nav.' + x.key)).join(', ') }), 'success'],
+  jailed: () => ['padlock', tHtml('toast.jailed'), 'warn'],
+  huntStreak: e => ['flame', tHtml('toast.huntStreak', { n: e.n, v: fmtDec(e.bonus * 100) }), 'success'],
 }
 
 export const tellMoment = (evt, data) => {
@@ -90,7 +91,7 @@ export function summarise(moments = []) {
     const [icon, text, kind] = tellMoment('achievement', achievements[0].data)
     byText.set(text, { icon, text, kind, n: 1, order: achievements[0].order, evt: 'achievement' })
   } else if (achievements.length > 1) {
-    const names = achievements.map(a => `<b>${a.data.name}</b>`)
+    const names = achievements.map(a => `<b>${esc(a.data.name)}</b>`)
     const gold = achievements.reduce((n, a) => n + (a.data.gold || 0), 0)
     const text = t('offline.achievements', { n: achievements.length }) + ': ' + (names.length > 5 ? names.slice(0, 5).join(', ') + '…' : names.join(', '))
       + (gold ? ` · +${fmt(gold)} ${t('common.gold')}` : '')

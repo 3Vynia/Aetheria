@@ -26,7 +26,7 @@ import { setCompactNumbers } from './game/format.js'
 import { zoomFor } from './game/data/settings.js'
 import { onError } from './game/feedback.js'
 import { watchForUpdates } from './game/updates.js'
-import { tm } from './i18n/index.js'
+import { tm, tHtml, tmHtml } from './i18n/index.js'
 import { tellMoment } from './ui/moments.js'
 import NavMenu from './components/NavMenu.vue'
 import HelpTip from './components/HelpTip.vue'
@@ -115,7 +115,7 @@ watch(() => wx.value.block, (b, old) => {
   const w = wx.value.weather
   if (old === undefined) return
   // Every change is announced, since it changes how the game plays; climate events stand out
-  push(w.icon || 'sparkles', t(w.event ? 'weather.started' : 'weather.changed', { name: w.name }), w.event ? 'rare' : 'info', 7000)
+  push(w.icon || 'sparkles', tHtml(w.event ? 'weather.started' : 'weather.changed', { name: w.name }), w.event ? 'rare' : 'info', 7000)
   cue('weather')
 })
 // The "?" next to the screen title explains the screen you are on
@@ -195,16 +195,16 @@ const tellPush = (evt, d, life) => {
 onMounted(() => {
   // Every subscription is dropped again on unmount, so a reloaded interface never shows a message twice
   const on = (evt, fn) => offs.push(G.on(evt, fn))
-  on('toast', e => push(e.icon, tm(e.msg), e.kind))
-  on('levelup', d => { if (quiet()) return; cue('levelUp'); push(SKILLS[d.skill].icon, t('toast.levelUp', { level: d.level, skill: SKILLS[d.skill].name }), 'success', 4500) })
-  on('herolevel', l => { cue('heroLevel', { notify: [t('toast.heroLevelPlain', { level: l }), t('toast.pointsToSpend')] }); push('laurel-crown', t('toast.heroLevel', { level: l }), 'success', 6000) })
+  on('toast', e => push(e.icon, tmHtml(e.msg), e.kind))
+  on('levelup', d => { if (quiet()) return; cue('levelUp'); push(SKILLS[d.skill].icon, tHtml('toast.levelUp', { level: d.level, skill: SKILLS[d.skill].name }), 'success', 4500) })
+  on('herolevel', l => { cue('heroLevel', { notify: [t('toast.heroLevelPlain', { level: l }), t('toast.pointsToSpend')] }); push('laurel-crown', tHtml('toast.heroLevel', { level: l }), 'success', 6000) })
   on('mastery', d => quiet() || tellPush('mastery', d, 4500))
   // Ultra rare finds get their own window (MythicFound); this only rings and notifies
   on('mythic', d => cue('rareDrop', { notify: [t('mythic.notify', { tier: t('mythic.tiers.' + d.tier) }), ITEMS[d.item].name] }))
   on('rare', d => { cue('rareDrop'); tellPush('rare', d, 5500) })
   on('achievement', d => { cue('achievement'); tellPush('achievement', d, 5500) })
   on('elite', d => { cue('elite'); tellPush('elite', d, 5000) })
-  on('bossPhase', e => push(e.monster.icon, t('toast.bossPhase', { name: e.monster.name, phase: t(`fighting.phases.${e.id}.name`).toLowerCase() }), 'warn', 4500))
+  on('bossPhase', e => push(e.monster.icon, tHtml('toast.bossPhase', { name: e.monster.name, phase: t(`fighting.phases.${e.id}.name`).toLowerCase() }), 'warn', 4500))
   on('huntStreak', d => { cue('huntStreak'); tellPush('huntStreak', d, 5000) })
   on('guildRank', d => { cue('guildRank'); tellPush('guildRank', d, 5500) })
   on('guildLeader', d => { cue('guildRank'); tellPush('guildLeader', d, 7000) })
@@ -221,7 +221,7 @@ onMounted(() => {
   on('hybrid', d => { cue('hybrid'); tellPush('hybrid', d, 7000) })
   on('jailed', d => { cue('jailed'); tellPush('jailed', d, 6000) })
   on('shard', s => { cue('shard', { notify: [t('crown.foundPlain', { shard: t(`crown.shards.${s.id}.name`) }), t('crown.foundHint')] }); tellPush('shard', s, 8000) })
-  on('shardPower', e => { cue('quest'); push(SHARD_ICON[e.id] || 'crown', t('crown.powerUsed', { power: t(`crown.powers.${e.power}.name`) }), 'success', 5000) })
+  on('shardPower', e => { cue('quest'); push(SHARD_ICON[e.id] || 'crown', tHtml('crown.powerUsed', { power: t(`crown.powers.${e.power}.name`) }), 'success', 5000) })
   on('ending', d => { cue('chapter'); tellPush('ending', d, 9000) })
   on('chapter', d => { cue('chapter'); tellPush('chapter', d, 6500) })
   on('quest', d => { cue('quest'); tellPush('quest', d, 5500) })
@@ -230,19 +230,19 @@ onMounted(() => {
   on('petLevel', d => { cue('petLevel'); tellPush('petLevel', d, 4500) })
   on('petBond', d => { cue('petLevel', { sound: 'quest' }); tellPush('petBond', d, 5500) })
   on('weeklyKill', d => { cue('weeklyKill', { notify: [d.boss.name, t('weekly.slainHint')] }); tellPush('weeklyKill', d, 8000) })
-  on('streak', d => { cue('dailyStreak'); push('flame', t('toast.streak', { n: d.n }), 'success', 6000) })
+  on('streak', d => { cue('dailyStreak'); push('flame', tHtml('toast.streak', { n: d.n }), 'success', 6000) })
   on('death', () => cue('death'))
   on('retreat', () => cue('retreat'))
   on('companionQuest', d => { tellPush('companionQuest', d, 6000) })
   on('overrun', d => { cue('omen'); tellPush('overrun', d, 8000) })
-  on('ascend', e => { if (e.completed) push('laurels-trophy', t('trials.completedToast', { name: t(`trials.list.${e.completed}.name`) }), 'success', 8000) })
+  on('ascend', e => { if (e.completed) push('laurels-trophy', tHtml('trials.completedToast', { name: t(`trials.list.${e.completed}.name`) }), 'success', 8000) })
   // The first error of a session says where to report it; later ones are only kept for the report
   let errorShown = false
-  offs.push(onError(() => { if (errorShown || !session.inGame) return; errorShown = true; push('cross-mark', t('feedback.errorToast'), 'warn', 10000) }))
+  offs.push(onError(() => { if (errorShown || !session.inGame) return; errorShown = true; push('cross-mark', tHtml('feedback.errorToast'), 'warn', 10000) }))
   // A new release went live while the game was open: it stays up until closed
-  if (import.meta.env.PROD) offs.push(watchForUpdates(() => push('quill-ink', t('updates.ready'), 'warn', 0)))
-  on('saveFailed', () => push('cross-mark', t('backup.saveFailed'), 'warn', 15000))
-  on('backupReminder', () => push('locked-chest', t('backup.reminderToast'), 'warn', 12000))
+  if (import.meta.env.PROD) offs.push(watchForUpdates(() => push('quill-ink', tHtml('updates.ready'), 'warn', 0)))
+  on('saveFailed', () => push('cross-mark', tHtml('backup.saveFailed'), 'warn', 15000))
+  on('backupReminder', () => push('locked-chest', tHtml('backup.reminderToast'), 'warn', 12000))
   on('record', d => { cue('achievement'); tellPush('record', d, 7000) })
   on('echo', d => { cue('achievement'); tellPush('echo', d, 7000) })
   on('unlock', d => { cue('quest'); tellPush('unlock', d, 8000) })
@@ -250,7 +250,7 @@ onMounted(() => {
   on('expedition', r => { cue('expedition', { sound: r.ok ? 'quest' : 'bad' }); tellPush('expedition', r, 6000) })
   on('dungeon', d => { cue('dungeon'); tellPush('dungeon', d, 5000) })
   on('event', d => { cue('omen'); tellPush('event', d, 7000) })
-  on('omenSign', e => push('crystal-ball', tm(e.msg), 'info', 7000))
+  on('omenSign', e => push('crystal-ball', tmHtml(e.msg), 'info', 7000))
   on('boon', d => { cue('boon'); tellPush('boon', d, 6000) })
   on('wish', d => { cue('wish'); tellPush('wish', d, 7000) })
   on('notify', n => {
@@ -259,7 +259,7 @@ onMounted(() => {
     else notify(t('notify.title'), tm(n))
   })
   // Sound captions for what can be heard but not seen
-  setCaptionHandler(key => push('sparkles', t(`audio.captions.${key}`), 'info', 3500))
+  setCaptionHandler(key => push('sparkles', tHtml(`audio.captions.${key}`), 'info', 3500))
 })
 
 const off = computed(() => session.offline)

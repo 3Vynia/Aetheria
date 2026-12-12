@@ -1,4 +1,5 @@
 <script setup>
+import { tHtml } from '../i18n/index.js'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -260,7 +261,7 @@ const readyPatrons = computed(() => (now.value, G.patronsReady()))
               </div>
               <div class="bar thin" :style="{ '--c': RARITIES[w.rarity].color }"><i :style="{ width: G.workerProgress(w) * 100 + '%' }" /></div>
               <template v-if="tripOf(w)">
-                <div class="small" v-html="$t('tavern.onExpedition', { exp: expName(tripOf(w).exp), time: fmtClock(Math.max(0, tripOf(w).t)) })" />
+                <div class="small" v-html="tHtml('tavern.onExpedition', { exp: expName(tripOf(w).exp), time: fmtClock(Math.max(0, tripOf(w).t)) })" />
                 <div class="bar" style="--c:#6fc3b8"><i :style="{ width: (1 - tripOf(w).t / tripOf(w).total) * 100 + '%' }" /></div>
               </template>
               <div v-else-if="w.injured > 0" class="small bad-text">{{ $t('tavern.recovering', { time: fmtClock(w.injured) }) }}</div>
