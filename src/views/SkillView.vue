@@ -24,7 +24,7 @@ import TechniquePanel from '../components/TechniquePanel.vue'
 import { TECH_SKILLS } from '../game/data/techniques.js'
 import ItemTile from '../components/ItemTile.vue'
 import { GRACE_COSTS, GRACE_SPEED, GRACEFUL } from '../game/data/extras.js'
-import { intlLocale } from '../i18n/index.js'
+import { intlLocale, tHtml } from '../i18n/index.js'
 import HelpTip from '../components/HelpTip.vue'
 
 const { t } = useI18n()
@@ -119,7 +119,7 @@ const clear = () => Object.assign(f, { q: '', group: 'all', mat: 'all', status: 
       <ItemTile item="mark_of_grace" size="lg" :qty="G.qty('mark_of_grace')" />
       <div class="grow">
         <h3 class="panel-title" style="margin:0 0 4px">{{ $t('skill.graceTitle') }} <HelpTip k="sections.grace" /></h3>
-        <div class="small muted" v-html="$t('skill.graceText', { v: Math.round(state.grace * GRACE_SPEED * 100), n: state.grace, max: GRACE_COSTS.length })" />
+        <div class="small muted" v-html="tHtml('skill.graceText', { v: Math.round(state.grace * GRACE_SPEED * 100), n: state.grace, max: GRACE_COSTS.length })" />
         <div class="pips"><i v-for="i in GRACE_COSTS.length" :key="i" :class="{ on: i <= state.grace }" /></div>
       </div>
       <Button v-if="G.graceCost() !== null" :label="$t('skill.graceUpgrade', { n: G.graceCost() })" icon="pi pi-arrow-up" :disabled="G.qty('mark_of_grace') < G.graceCost()" @click="buyGrace" />

@@ -1,4 +1,5 @@
 <script setup>
+import { tHtml } from '../i18n/index.js'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -230,7 +231,7 @@ const sections = computed(() => {
                 <span v-for="tr in w.traits" :key="tr" class="tag" :class="TRAITS[tr].good ? 'ok' : 'bad'" v-tooltip.top="TRAITS[tr].desc">{{ TRAITS[tr].name }}</span>
               </div>
               <template v-if="tripOf(w)">
-                <div class="small" v-html="$t('tavern.onExpedition', { exp: expName(tripOf(w).exp), time: fmtClock(Math.max(0, tripOf(w).t)) })" />
+                <div class="small" v-html="tHtml('tavern.onExpedition', { exp: expName(tripOf(w).exp), time: fmtClock(Math.max(0, tripOf(w).t)) })" />
                 <div class="bar" style="--c:#6fc3b8"><i :style="{ width: (1 - tripOf(w).t / tripOf(w).total) * 100 + '%' }" /></div>
               </template>
               <div v-else-if="w.injured > 0" class="small bad-text">{{ $t('tavern.recovering', { time: fmtClock(w.injured) }) }}</div>
@@ -349,7 +350,7 @@ const sections = computed(() => {
           <div class="section-title">{{ $t('tavern.drinks') }} <HelpTip k="sections.drinks" /></div>
           <div v-if="drink" class="panel pad row" style="margin-bottom:12px">
             <GameIcon :name="drink.icon" :size="22" class="gold-text" />
-            <span class="grow" v-html="$t('tavern.underEffect', { name: drink.name, desc: drink.desc })" />
+            <span class="grow" v-html="tHtml('tavern.underEffect', { name: drink.name, desc: drink.desc })" />
             <b class="tnum gold-text">{{ fmtClock(t.drink.t) }}</b>
           </div>
           <div class="grid-cards">
