@@ -574,7 +574,6 @@ export default {
     audio: "Som e música",
     masterVol: "Volume geral",
     music: "Música",
-    musicHint: "Cinquenta temas tranquilos tocados em ordem aleatória, onde você estiver.",
     ambience: "Som ambiente",
     ambienceHint: "Chuva, vento, trovões, pássaros e grilos, conforme o clima.",
     soundHint: "Sons curtos para níveis, saques e missões.",

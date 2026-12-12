@@ -1,7 +1,8 @@
 /*
   MIXER — the signal chain everything plays through, built on any WebAudio context (live or offline).
 
-    instruments ─► music ─► rumble cut ─► EQ (body, less mud, air) ─► bus compressor ─► low-HP filter ─► duck ─┐
+    songs ─► song level ───────────────────────────────────────────────────────────────────────────► duck ─┐
+    instruments ─► music ─► rumble cut ─► EQ (body, less mud, air) ─► bus compressor ───────────────────► duck ─┤
          └─ sends ─► room A / room B (crossfaded convolvers) ─────────────────────────────────────────────────┤
     ambience, effects, voices ─────────────────────────────────────────────────────────────────────────────────┤
                                                        master ─► soft treble ─► gentle saturation ─► mono ─► limiter ─► analyser ─► out
@@ -15,6 +16,9 @@ function satCurve(drive = 1.4, n = 2048) {
   for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(x * drive) / Math.tanh(drive) }
   return c
 }
+
+// Brings the songs to the level of the rest of the game
+const SONG_LEVEL = 1.2
 
 export function buildGraph(ctx, destination = ctx.destination) {
   const g = { ctx, roomWet: 0.3, bright: 2400, room: null }
@@ -40,14 +44,16 @@ export function buildGraph(ctx, destination = ctx.destination) {
   g.glue = ctx.createDynamicsCompressor()
   g.glue.threshold.value = -20; g.glue.knee.value = 8; g.glue.ratio.value = 2.4; g.glue.attack.value = 0.025; g.glue.release.value = 0.3
   const makeup = gain(1.35)
-  g.lowHp = filter('lowpass', 20000, 0.6)
   g.duck = gain(1)
   g.musicVol = gain(1)
-  g.music.connect(rumble).connect(body).connect(mud).connect(air).connect(g.glue).connect(makeup).connect(g.lowHp).connect(g.duck).connect(g.musicVol).connect(g.master)
+  g.music.connect(rumble).connect(body).connect(mud).connect(air).connect(g.glue).connect(makeup).connect(g.duck).connect(g.musicVol).connect(g.master)
+
+  // The songs arrive finished: they skip the shaping and only follow the music volume
+  g.song = gain(SONG_LEVEL); g.song.connect(g.duck)
 
   // Two rooms that crossfade when the music moves somewhere else
   g.reverbIn = gain(1)
-  g.rooms = [0, 1].map(() => { const c = ctx.createConvolver(), out = gain(0); g.reverbIn.connect(c); c.connect(out); out.connect(g.lowHp); return { c, out, id: null } })
+  g.rooms = [0, 1].map(() => { const c = ctx.createConvolver(), out = gain(0); g.reverbIn.connect(c); c.connect(out); out.connect(g.duck); return { c, out, id: null } })
   g.active = 0
 
   // Other buses

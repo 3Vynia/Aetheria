@@ -1,7 +1,8 @@
 // Offline support. Every file of the game is stored when the worker installs (the build fills FILES
 // and names the cache after them), so it plays offline from the first visit, on every screen and in
 // either language. The page itself is fetched network-first so a new release shows up on the next
-// visit; fonts are stored the first time they load.
+// visit; fonts are stored the first time they load. The songs are left out: they are large, and the
+// browser asks for them in pieces, so they always come from the network.
 const CACHE = 'aetheria'
 const FILES = []
 const SHELL = ['./', './index.html']
@@ -42,6 +43,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin && !isFont(url)) return
+  if (url.pathname.includes('/music/')) return
 
   // The page, and the game asking whether a new release is out (see updates.js), always try the network first
   if (request.mode === 'navigate' || url.pathname.endsWith('/index.html')) {

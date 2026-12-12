@@ -106,7 +106,7 @@
 - **34 pets** to hatch, feed and bond with, a **compendium**, equipment sets, enchanting and a relic forge.
 
 ### 🎵 Sound
-- **Fifty themes on shuffle**, composed as they play on synthesised lutes, harps, strings, choir and drums.
+- **Twenty original songs**, slow and warm, with a player: favourites, shuffle, repeat and a list to pick from.
 - **Voices** sung on real vowels, with a timbre of their own for every character.
 - **A full mixer**, sound profiles and thirty alerts you can tune one by one.
 

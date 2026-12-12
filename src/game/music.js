@@ -1,20 +1,20 @@
 import { reactive } from 'vue'
-import { state, G } from './engine.js'
+import { state } from './engine.js'
 import { AREAS } from './data/combat.js'
-import { THEMES, STINGERS, AREA_AMBIENCE, DUNGEON_AMBIENCE, SHUFFLE_IDS, SHUFFLE_PLAY, SHUFFLE_GAP } from './data/audio.js'
+import { STINGERS, AREA_AMBIENCE, DUNGEON_AMBIENCE } from './data/audio.js'
 import { buildGraph } from './audio/mixer.js'
-import { createComposer, hash } from './audio/composer.js'
-import { playNote, warmUp } from './audio/instruments.js'
+import { playNote } from './audio/instruments.js'
+import { createPlaylist, TRACK_MAP } from './playlist.js'
 
 /*
-  Music and ambient sound, synthesised with WebAudio: no audio files.
-  - The music is a playlist of fifty themes (data/audio.js) played in a shuffled order, a few minutes
-    each, whatever screen is open; one can also be kept on its own. The composer (audio/composer.js)
-    writes each as it plays, in phrases built on the theme's motif; the instruments (audio/instruments.js)
-    play it in the theme's room, through the mixer's chain (audio/mixer.js).
-  - Fights raise the intensity: drums join, and at low health the music dulls under a heartbeat.
-  - Ambience follows the weather (rain, wind, thunder, birds, crickets, snow, fog) and the region being
-    fought in (brooks, dripping caves, frogs, wind chimes, a dragon breathing…).
+  Music and ambient sound.
+  - The music is a list of songs (data/tracks.js), one file each in public/music, made by
+    scripts/music. They play one after another whatever screen is open, the way the player chose:
+    playlist.js decides what comes next. Files are only fetched when their turn comes.
+  - Ambience is synthesised with WebAudio. It follows the weather (rain, wind, thunder, birds, crickets,
+    snow, fog) and the region being fought in (brooks, dripping caves, frogs, wind chimes, a dragon
+    breathing…).
+  - Big moments play a short phrase over the song, in its key.
   Effects and alerts (sound.js) and voices (voices.js) share the same context and master chain.
   Browsers only allow audio after the player has clicked or pressed a key, so nothing starts before.
 */
@@ -40,14 +40,14 @@ const AMBIENCE = {
 export const ambienceFor = (weather, night) => AMBIENCE[weather === 'clear' && night ? 'clearNight' : weather] || {}
 export const areaAmbienceFor = area => (area === 'dungeon' ? DUNGEON_AMBIENCE : AREA_AMBIENCE[area] || {})
 
-// What is playing and why, for the settings screen
-export const nowPlaying = reactive({ theme: 'calm', reason: 'auto', area: null, weather: 'clear', night: false, preview: null, intensity: 2, next: null })
+// What is playing, for the settings screen. at, secs: where the song is and how long it lasts ·
+// ended: the list finished without repeating · offline: the songs cannot be fetched right now
+export const nowPlaying = reactive({ id: null, at: 0, secs: 0, playing: false, ended: false, offline: false, next: null })
 
 /* ================= the audio graph ================= */
 let ctx = null, graph = null, ambBus, noise
 let unlocked = false, running = false, timer = null
 let scene = { weather: 'clear', night: false, area: null }
-let nextBar = 0, preview = null, stream = null
 const layers = {}
 let captionFn = null
 const captionAt = {}
@@ -79,13 +79,12 @@ export const voiceOut = () => (audioContext() ? graph.voice : null)
 // The output analyser, for the sound screen's visuals
 export const audioAnalyser = () => (ctx ? graph.analyser : null)
 
-const previewing = () => !!(preview && ctx && ctx.currentTime < preview.until)
 export function applyAudioSettings() {
   if (!ctx) return
   const st = settings(), t = ctx.currentTime
   const quiet = hiddenQuiet()
   graph.master.gain.setTargetAtTime(st.muted ? 0 : curve(level(st.masterVol ?? 80)), t, 0.3)
-  const musicOn = (st.music !== false || previewing()) && !quiet
+  const musicOn = st.music !== false && !quiet
   graph.musicVol.gain.setTargetAtTime(musicOn ? curve(level(st.musicVol ?? 45)) * 0.75 : 0, t, 0.5)
   graph.amb.gain.setTargetAtTime(st.ambience !== false && !quiet ? curve(level(st.ambienceVol ?? 50)) * 0.7 : 0, t, 0.5)
   graph.sfx.gain.setTargetAtTime(st.sound !== false ? curve(level(st.sfxVol ?? 70)) : 0, t, 0.05)
@@ -95,119 +94,147 @@ export function applyAudioSettings() {
   graph.mono.channelCount = st.mono ? 1 : 2
   graph.mono.channelCountMode = st.mono ? 'explicit' : 'max'
   // Nothing to play at all: the context rests, and wakes again when something is turned back on
-  const silentAll = st.muted || (st.music === false && st.ambience === false && st.sound === false && st.voices === false && !previewing())
+  const silentAll = st.muted || (st.music === false && st.ambience === false && st.sound === false && st.voices === false)
   if (silentAll && ctx.state === 'running') ctx.suspend?.()
   else if (!silentAll && ctx.state === 'suspended' && unlocked) ctx.resume?.()
+  syncMusic()
 }
 
 // Every node is let go of once its sound has ended
 function release(src, ...nodes) { src.onended = () => { src.disconnect(); nodes.forEach(n => n.disconnect()) } }
 
 /* ================= music ================= */
-// The playlist: every theme once, in a shuffled order, before any comes back; never the same twice in a row
-export function shuffleBag(ids, last = null, rnd = Math.random) {
-  const bag = [...ids]
-  for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]] }
-  if (bag.length > 1 && bag[0] === last) bag.push(bag.shift())
-  return bag
+// The single-file build has no files beside it, so its songs come from the published game
+const MUSIC_URL = import.meta.env?.MODE === 'single' ? 'https://3vynia.github.io/Aetheria/music/' : './music/'
+const GIVE_UP = 3 // songs in a row that fail to load before waiting for the connection
+const playlist = createPlaylist()
+let el = null, failures = 0, pausing = null
+
+function player() {
+  if (el || !audioContext()) return el
+  el = new Audio()
+  // Without this the browser would play songs from another address as silence through the mixer
+  el.crossOrigin = 'anonymous'
+  el.preload = 'auto'
+  ctx.createMediaElementSource(el).connect(graph.song)
+  el.addEventListener('timeupdate', () => { nowPlaying.at = el.currentTime })
+  el.addEventListener('durationchange', () => { if (Number.isFinite(el.duration)) nowPlaying.secs = el.duration })
+  el.addEventListener('playing', () => { failures = 0; nowPlaying.offline = false; nowPlaying.playing = true })
+  el.addEventListener('pause', () => { nowPlaying.playing = false })
+  el.addEventListener('ended', () => advance())
+  el.addEventListener('error', () => {
+    nowPlaying.playing = false
+    if (++failures < GIVE_UP) advance(true)
+    else nowPlaying.offline = true
+  })
+  window.addEventListener('online', () => { if (nowPlaying.offline) { failures = 0; load(nowPlaying.id) } })
+  mediaKeys()
+  return el
 }
-let bag = [], shuffleId = null, playedBars = 0, targetBars = 0
-function nextShuffle() {
-  if (!bag.length) bag = shuffleBag(SHUFFLE_IDS, shuffleId)
-  shuffleId = bag.shift()
-  if (!bag.length) bag = shuffleBag(SHUFFLE_IDS, shuffleId)
-  nowPlaying.next = bag[0]
-  playedBars = 0
-  targetBars = 0
-  return shuffleId
+const wantsMusic = () => running && settings().music !== false && !settings().muted && !hiddenQuiet() && !nowPlaying.ended
+
+// The player follows the settings: it plays, or pauses once the volume has faded out
+function syncMusic() {
+  nowPlaying.next = nowPlaying.id ? playlist.peek(settings(), nowPlaying.id) : null
+  if (!running && !el) return
+  clearTimeout(pausing)
+  if (!wantsMusic()) {
+    if (el && !el.paused) pausing = setTimeout(() => { if (!wantsMusic()) el.pause() }, 900)
+    return
+  }
+  if (!player()) return
+  if (!el.src) return load(TRACK_MAP[nowPlaying.id] ? nowPlaying.id : playlist.first(settings()))
+  // Refused before the first click, or when another song took its place: the next change tries again
+  if (el.paused && !el.error) el.play().catch(() => {})
 }
-export function currentTheme() {
-  if (previewing()) return preview.id
+function load(id) {
+  if (!TRACK_MAP[id]) return
   const st = settings()
-  if (st.musicMode === 'locked' && THEMES[st.musicTheme]) return st.musicTheme
-  return shuffleId || nextShuffle()
+  Object.assign(nowPlaying, { id, at: 0, secs: TRACK_MAP[id].secs, ended: false, offline: false })
+  if (st.musicLast !== id) st.musicLast = id
+  if (!player()) return
+  el.src = MUSIC_URL + id + '.mp3'
+  if (navigator.mediaSession && typeof MediaMetadata !== 'undefined') navigator.mediaSession.metadata = new MediaMetadata({ title: TRACK_MAP[id].title, artist: 'Aetheria' })
+  syncMusic()
 }
-// Move on to the next theme of the playlist now; what is ringing fades on its own
-export function skipTheme() {
-  if (!ctx) return
-  if (settings().musicMode === 'locked') settings().musicMode = 'auto'
-  preview = null
-  nowPlaying.preview = null
-  nextShuffle()
-  stream = null
-  nextBar = ctx.currentTime + 0.4
-  nowPlaying.theme = shuffleId
-}
-const fighting = () => state.activity?.type === 'combat'
-// How full the music is: 0 pads only … 3 with drums. Fights on screen bring the drums
-function intensityNow(id) {
-  if (previewing()) return 3
-  const dense = Math.max(0, Math.min(100, settings().density ?? 60))
-  const base = dense < 25 ? 1 : 2
-  return fighting() && THEMES[id].perc ? 3 : base
-}
-// At low health in a fight the music dulls and a heartbeat comes up
-function lowHealth() {
-  if (!fighting() || state.hp <= 0) return false
-  try { return state.hp / G.maxHp() < 0.3 } catch { return false }
+// A song ended (or could not be loaded): on to the one after it, or the end of the list
+function advance(skip = false) {
+  const id = playlist.next(settings(), nowPlaying.id, !skip)
+  if (id) return load(id)
+  nowPlaying.ended = true
+  nowPlaying.playing = false
+  nowPlaying.at = 0
 }
 
-// Notes a theme needs rendered before it starts
-function notesOf(id) {
-  const th = THEMES[id], out = []
-  const range = (instr, lo, hi) => { for (let m = lo; m <= hi; m++) out.push([instr, m]) }
-  if (th.accomp) range(th.accomp.instr, 48 + (th.accomp.octave || 0), 84 + (th.accomp.octave || 0))
-  if (th.lead) range(th.lead.instr, (th.lead.center ?? 72) - 11, (th.lead.center ?? 72) + 11)
-  if (th.bass) range(th.bass.instr, 24, 48)
-  for (const d of ['frame', 'tamb', 'shaker', 'anvil']) out.push([d, 60])
-  return out
+/* What the player can do. Playing anything turns the music on */
+function wake() {
+  unlockNow()
+  failures = 0
+  const st = settings()
+  st.music = true
+  st.muted = false
+  nowPlaying.ended = false
+}
+export function playSong(id) {
+  if (!TRACK_MAP[id]) return
+  wake()
+  playlist.pick(id, nowPlaying.id)
+  load(id)
+  applyAudioSettings()
+}
+export function nextSong() {
+  wake()
+  load(playlist.next(settings(), nowPlaying.id) || playlist.first(settings()))
+  applyAudioSettings()
+}
+// Back to the start of the song, or to the one before when it has barely begun
+export function prevSong() {
+  wake()
+  if (el && el.currentTime > 4) el.currentTime = 0
+  else load(playlist.prev(settings(), nowPlaying.id) || playlist.first(settings()))
+  applyAudioSettings()
+}
+export function toggleMusic() {
+  if (musicWanted()) { settings().music = false; return applyAudioSettings() }
+  const { ended, offline, id } = nowPlaying
+  wake()
+  if (ended) load(playlist.restart(settings(), id))
+  else if (offline) load(id)
+  applyAudioSettings()
+}
+// Whether the player wants music now, even while a song is still loading
+export const musicWanted = (st = settings()) => st.music !== false && !st.muted && !nowPlaying.ended && !nowPlaying.offline
+export function seekSong(at) {
+  if (!el || !Number.isFinite(at)) return
+  el.currentTime = Math.max(0, Math.min(at, (el.duration || nowPlaying.secs) - 0.5))
+  nowPlaying.at = el.currentTime
+}
+// The play, pause and skip keys of keyboards, headphones and phones
+function mediaKeys() {
+  const ms = navigator.mediaSession
+  if (!ms) return
+  const on = (action, fn) => { try { ms.setActionHandler(action, fn) } catch { /* not known to this browser */ } }
+  on('play', () => { if (!musicWanted()) toggleMusic() })
+  on('pause', () => { if (musicWanted()) toggleMusic() })
+  on('nexttrack', nextSong)
+  on('previoustrack', prevSong)
 }
 
-function scheduleBar(at) {
-  const id = currentTheme(), th = THEMES[id], st = settings()
-  const shuffling = !previewing() && st.musicMode !== 'locked'
-  // In the playlist a theme plays for a few minutes and ends on a phrase; a short pause, then the next
-  if (shuffling && stream && targetBars && playedBars >= targetBars && stream.index % 8 === 0) {
-    nextShuffle()
-    stream = null
-    return SHUFFLE_GAP
-  }
-  if (!stream || stream.theme.id !== id) {
-    // Each playing of a theme varies its accompaniment and phrasing, while its motif stays its own
-    stream = createComposer(th, hash(id) ^ Math.floor(Math.random() * 1e9))
-    warmUp(ctx, notesOf(id))
-    graph.setRoom(th.room)
-    playedBars = 0
-    targetBars = 0
-  }
-  graph.bright = th.bright * (scene.night ? 0.7 : 1)
-  const intensity = intensityNow(id)
-  const tempo = Math.max(0.6, Math.min(1.4, (st.tempo || 100) / 100))
-  const density = Math.max(0, Math.min(100, st.density ?? 60)) / 60
-  const { events, len } = stream.bar({ intensity, density, night: scene.night, tempo })
-  playedBars++
-  if (!targetBars) { const secs = SHUFFLE_PLAY[0] + Math.random() * (SHUFFLE_PLAY[1] - SHUFFLE_PLAY[0]); targetBars = Math.ceil(secs / len / 8) * 8 }
-  const palette = st.palette || 'soft'
-  for (const e of events) playNote(graph, { ...e, vel: e.vel * th.level }, at + Math.max(0, e.t), palette)
-  // A heartbeat under the music when health runs low in a fight
-  if (lowHealth()) for (const b of [0, 0.18, len / 2, len / 2 + 0.18]) playNote(graph, { part: 'perc', instr: 'frame', midi: 50, t: b, dur: 0.5, vel: b % (len / 2) ? 0.4 : 0.6 }, at + b, 'soft')
-  graph.lowHp.frequency.setTargetAtTime(lowHealth() ? 900 : 20000, at, 0.6)
-  nowPlaying.theme = id
-  nowPlaying.intensity = intensity
-  nowPlaying.reason = previewing() ? 'preview' : st.musicMode === 'locked' ? 'locked' : 'shuffle'
-  return len
-}
-// Short phrases for big moments, in the key of what is playing: bells over a held chord, drums for a victory
+// Short phrases for big moments, in the key of the song: bells over a held chord, drums for a victory
+const STINGER_BEAT = 0.24
 export function playStinger(kind, vol = 1) {
-  if (!ctx || !running || ctx.state !== 'running' || settings().music === false || hiddenQuiet()) return false
-  const th = THEMES[currentTheme()], notes = STINGERS[kind]
+  if (!musicPlaying()) return false
+  const notes = STINGERS[kind]
   if (!notes) return false
-  const at = ctx.currentTime + 0.03, beat = 0.24 * (100 / (settings().tempo || 100))
-  const root = th.root + 12
-  for (const [deg, b] of notes) playNote(graph, { part: 'lead', instr: 'bell', midi: root + deg + 12, t: 0, dur: 1.4, vel: 0.9 * vol }, at + b * beat)
-  const third = kind === 'fall' ? 3 : 4
-  for (const iv of [0, third, 7]) playNote(graph, { part: 'pad', instr: kind === 'fall' ? 'choir' : 'strings', midi: root + iv - 12, t: 0, dur: notes[notes.length - 1][1] * beat + 1.2, vel: 0.9 * vol }, at)
-  if (kind === 'victory') { playNote(graph, { part: 'perc', instr: 'timpani', midi: th.root - 12, t: 0, dur: 1, vel: vol }, at); playNote(graph, { part: 'perc', instr: 'timpani', midi: th.root - 5, t: 0, dur: 1, vel: 0.8 * vol }, at + notes[notes.length - 1][1] * beat) }
+  const { key = 0, minor = false } = TRACK_MAP[nowPlaying.id] || {}
+  const root = key > 6 ? 48 + key : 60 + key // kept near the middle, so it never sounds shrill
+  const at = ctx.currentTime + 0.03, last = notes[notes.length - 1][1] * STINGER_BEAT
+  // The phrases are written in major; over a minor song their thirds come down
+  const inKey = deg => (minor && (deg === 4 || deg === 16) ? deg - 1 : deg)
+  for (const [deg, b] of notes) playNote(graph, { part: 'lead', instr: 'bell', midi: root + inKey(deg) + 12, t: 0, dur: 1.4, vel: 0.9 * vol }, at + b * STINGER_BEAT)
+  const third = minor || kind === 'fall' ? 3 : 4
+  for (const iv of [0, third, 7]) playNote(graph, { part: 'pad', instr: kind === 'fall' ? 'choir' : 'strings', midi: root + iv - 12, t: 0, dur: last + 1.2, vel: 0.9 * vol }, at)
+  if (kind === 'victory') for (const [midi, b, v] of [[root - 24, 0, 1], [root - 17, last, 0.8]]) playNote(graph, { part: 'perc', instr: 'timpani', midi, t: 0, dur: 1, vel: v * vol }, at + b)
   return true
 }
 // Big alerts lower the music for a moment
@@ -228,24 +255,6 @@ export function holdDuck(on) {
   graph.duck.gain.setTargetAtTime(holds ? 0.55 : 1, t, holds ? 0.15 : 0.6)
 }
 export const musicPlaying = () => !!(running && ctx && ctx.state === 'running' && settings().music !== false && !hiddenQuiet())
-// Hear a theme for a while, whatever the hero is doing; the game itself is not touched
-export function previewTheme(id, seconds = 20) {
-  if (!THEMES[id]) return
-  unlockNow()
-  if (!audioContext()) return
-  preview = { id, until: ctx.currentTime + seconds }
-  nowPlaying.preview = id
-  nextBar = ctx.currentTime + 0.15
-  applyAudioSettings()
-  if (!running) start()
-  setTimeout(() => { if (preview?.id === id && !previewing()) stopPreview() }, seconds * 1000 + 200)
-}
-export function stopPreview() {
-  preview = null
-  nowPlaying.preview = null
-  applyAudioSettings()
-}
-
 /* ================= ambience ================= */
 function noiseLayer(id, build) {
   if (layers[id]) return layers[id]
@@ -362,12 +371,6 @@ function ambientEvents(t) {
 function tick() {
   if (!ctx || ctx.state !== 'running') return
   const t = ctx.currentTime
-  if (preview && !previewing()) stopPreview()
-  if ((settings().music !== false || previewing()) && !hiddenQuiet()) {
-    // After a while in the background the clock may have run ahead: pick up on the next bar
-    if (nextBar < t) nextBar = t + 0.2
-    while (nextBar < t + 1.5) nextBar += scheduleBar(nextBar)
-  }
   if (settings().ambience !== false && !hiddenQuiet() && Math.random() < 0.4) ambientEvents(t)
 }
 function start() {
@@ -376,12 +379,14 @@ function start() {
   ensureLayers(); setLayers()
   if (ctx.state === 'suspended') ctx.resume?.()
   timer = setInterval(tick, 100)
+  syncMusic()
 }
 export function stopAmbient() {
   running = false
   wantRunning = false
   clearInterval(timer)
   if (ctx) for (const id in layers) layers[id].g.gain.setTargetAtTime(0, ctx.currentTime, 0.4)
+  syncMusic()
 }
 function unlockNow() {
   if (unlocked) return
@@ -398,32 +403,10 @@ export function startAmbient() {
   // Wait for the first click or key press, as browsers require
   window.addEventListener('pointerdown', onUnlock); window.addEventListener('keydown', onUnlock)
 }
-// The game tells the music where the hero is, for the ambience and the night
+// The game tells where the hero is, for the ambience
 export function setScene(next) {
   scene = { ...scene, ...next }
-  Object.assign(nowPlaying, { area: scene.area, weather: scene.weather, night: scene.night })
   if (running && ctx) setLayers()
 }
 export const audioUnlocked = () => unlocked
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', applyAudioSettings)
-
-/* ================= rendering a theme to a file ================= */
-// Plays a theme into an offline context and returns its channels, to listen to it outside the game
-export async function renderTheme(id, seconds = 30, { palette = 'soft', intensity = 3, sampleRate = 44100, night = false, gain = 0.55 } = {}) {
-  const th = THEMES[id]
-  const off = new OfflineAudioContext(2, Math.round(sampleRate * seconds), sampleRate)
-  const g = buildGraph(off)
-  g.setRoom(th.room, 0.01)
-  g.bright = th.bright
-  g.musicVol.gain.value = gain
-  const comp = createComposer(th)
-  warmUp(off, notesOf(id), true)
-  let at = 0.1
-  while (at < seconds - 1) {
-    const { events, len } = comp.bar({ intensity, density: 1, night })
-    for (const e of events) playNote(g, { ...e, vel: e.vel * th.level }, at + Math.max(0, e.t), palette)
-    at += len
-  }
-  const buf = await off.startRendering()
-  return { channels: [buf.getChannelData(0), buf.getChannelData(1)], sampleRate }
-}

@@ -1,39 +1,18 @@
 import { describe, it, expect } from 'vitest'
 import { G, state, newHero } from './helpers.js'
-import { areaFor, areaAmbienceFor, shuffleBag } from '../src/game/music.js'
+import { areaFor, areaAmbienceFor } from '../src/game/music.js'
 import { gateCue, cueSettings, setCue, SOUND_KINDS } from '../src/game/sound.js'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { applyProfile, saveCustomProfile, matchingProfile, resetAudio } from '../src/game/audioProfiles.js'
-import { CUES, CUE_MAP, CUE_CATS, THEMES, THEME_IDS, SHUFFLE_IDS, STINGERS, ROOMS, PROFILES, PROFILE_IDS, PACKS, PALETTES, GROUP_WINDOW, AREA_AMBIENCE } from '../src/game/data/audio.js'
+import { CUES, CUE_MAP, CUE_CATS, STINGERS, PROFILES, PROFILE_IDS, PACKS, GROUP_WINDOW, AREA_AMBIENCE } from '../src/game/data/audio.js'
 import { AREAS } from '../src/game/data/combat.js'
-import { MODES } from '../src/game/audio/composer.js'
 import { i18n } from '../src/i18n/index.js'
 
 const te = k => i18n.global.te(k, 'en')
 
-describe('music themes', () => {
-  it('are many, each complete and named', () => {
-    expect(THEME_IDS.length).toBeGreaterThanOrEqual(50)
-    for (const id of THEME_IDS) {
-      const th = THEMES[id]
-      expect(MODES[th.mode], id).toBeTruthy()
-      expect(th.prog.every(([d]) => d >= 1 && d <= 7), id).toBe(true)
-      expect(th.scale.every(n => n >= 0 && n < 12)).toBe(true)
-      expect(ROOMS[th.room], id).toBeTruthy()
-      expect(te(`audio.themes.${id}`), id).toBe(true)
-    }
-    for (const k in STINGERS) expect(STINGERS[k].length).toBeGreaterThan(2)
-  })
-
-  it('shuffle through every theme before one comes back, never twice in a row', () => {
-    expect(SHUFFLE_IDS).not.toContain('boss')
-    let last = null
-    for (let round = 0; round < 20; round++) {
-      const bag = shuffleBag(SHUFFLE_IDS, last)
-      expect(new Set(bag).size).toBe(SHUFFLE_IDS.length)
-      expect(bag[0]).not.toBe(last)
-      last = bag[bag.length - 1]
-    }
+describe('music and ambience', () => {
+  it('have their short phrases for big moments', () => {
+    for (const c of CUES) if (c.stinger) expect(STINGERS[c.stinger].length, c.id).toBeGreaterThan(2)
   })
 
   it('know the region being fought in, for its ambience', () => {
@@ -62,7 +41,6 @@ describe('alerts', () => {
     }
     for (const cat of CUE_CATS) expect(te(`audio.cats.${cat}`)).toBe(true)
     for (const p of PACKS) expect(te(`audio.packs.${p}.name`)).toBe(true)
-    for (const p of PALETTES) expect(te(`audio.palettes.${p}.name`)).toBe(true)
     // Every alert, and every sound a screen asks for, has a design
     for (const c of CUES) expect(SOUND_KINDS, c.id).toContain(c.sound)
     const walk = d => readdirSync(d).flatMap(f => (statSync(d + '/' + f).isDirectory() ? walk(d + '/' + f) : [d + '/' + f]))
@@ -130,6 +108,6 @@ describe('sound profiles', () => {
   it('reach older saves with their defaults', () => {
     newHero()
     G.loadSave({ ...JSON.parse(JSON.stringify(state)), settings: { sound: false, musicVol: 20 } })
-    expect(state.settings).toMatchObject({ sound: false, musicVol: 20, sfxPack: 'classic', palette: 'soft', musicMode: 'auto', cues: {}, subtitles: false })
+    expect(state.settings).toMatchObject({ sound: false, musicVol: 20, sfxPack: 'classic', musicRepeat: 'all', cues: {}, subtitles: false })
   })
 })

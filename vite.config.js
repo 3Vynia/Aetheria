@@ -19,7 +19,7 @@ function sourceDeps(dir = 'src', found = new Set()) {
 
 // Lists every file of the build in the service worker, so the whole game is stored on the first visit
 // and plays offline even on screens never opened. The cache is named after the files, so each release
-// gets a fresh one and the old one is dropped
+// gets a fresh one and the old one is dropped. The songs are not stored: they are fetched as they play
 function precacheAll() {
   let outDir = 'dist'
   return {
@@ -30,7 +30,7 @@ function precacheAll() {
       const sw = join(outDir, 'sw.js')
       if (!existsSync(sw)) return
       const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]))
-      const files = walk(outDir).map(f => relative(outDir, f).split(sep).join('/')).filter(f => f !== 'sw.js' && f !== 'index.html').sort()
+      const files = walk(outDir).map(f => relative(outDir, f).split(sep).join('/')).filter(f => f !== 'sw.js' && f !== 'index.html' && !f.startsWith('music/')).sort()
       const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10)
       const src = readFileSync(sw, 'utf8')
         .replace("const CACHE = 'aetheria'", `const CACHE = 'aetheria-${version}'`)

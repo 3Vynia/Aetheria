@@ -586,7 +586,6 @@ export default {
     audio: "Son et musique",
     masterVol: "Volume général",
     music: "Musique",
-    musicHint: "Cinquante thèmes calmes joués dans un ordre aléatoire, où que vous soyez.",
     ambience: "Ambiance sonore",
     ambienceHint: "Pluie, vent, tonnerre, oiseaux et grillons, selon la météo.",
     soundHint: "De courts sons pour les niveaux, le butin et les quêtes.",

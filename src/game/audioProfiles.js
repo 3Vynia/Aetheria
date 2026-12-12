@@ -2,8 +2,8 @@ import { state } from './engine.js'
 import { PROFILES, PROFILE_KEYS, AUDIO_DEFAULTS, CUES } from './data/audio.js'
 
 /*
-  Quick sets of sound settings. A profile sets the volumes, the pack, the palette and pace of the music,
-  and which kinds of alerts stay quiet. The player can also keep one profile of their own, which travels
+  Quick sets of sound settings. A profile sets the volumes, the pack and which channels
+  play, and which kinds of alerts stay quiet. The player can also keep one profile of their own, which travels
   with the save like every other setting.
 */
 const pick = s => Object.fromEntries(PROFILE_KEYS.map(k => [k, s[k]]))

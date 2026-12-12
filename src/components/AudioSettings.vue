@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
 import ToggleSwitch from 'primevue/toggleswitch'
@@ -7,8 +7,10 @@ import Slider from 'primevue/slider'
 import SelectButton from 'primevue/selectbutton'
 import { useConfirm } from 'primevue/useconfirm'
 import { G, state } from '../game/engine.js'
-import { PALETTES, PROFILE_IDS } from '../game/data/audio.js'
-import { nowPlaying, previewTheme, stopPreview, skipTheme } from '../game/music.js'
+import { PROFILE_IDS } from '../game/data/audio.js'
+import { TRACKS } from '../game/data/tracks.js'
+import { nowPlaying, musicWanted, playSong, nextSong, prevSong, toggleMusic, seekSong } from '../game/music.js'
+import { TRACK_MAP, REPEATS, songsFor, toggleFav } from '../game/playlist.js'
 import { play } from '../game/sound.js'
 import { speak, VOICE_SPEEDS } from '../game/voices.js'
 import { applyProfile, saveCustomProfile, matchingProfile, resetAudio } from '../game/audioProfiles.js'
@@ -24,11 +26,6 @@ const PROFILE_ICONS = { classic: 'laurel-crown', night: 'night-sleep', focus: 'a
 const active = computed(() => (void JSON.stringify(st), matchingProfile()))
 function useProfile(id) { if (applyProfile(id)) G.toast(PROFILE_ICONS[id] || 'sparkles', 'audio.profileApplied', { name: t(`audio.profiles.${id}.name`) }, 'success') }
 function saveMine() { saveCustomProfile(); G.toast('quill-ink', 'audio.profileSaved', {}, 'success') }
-
-// The music details are folded away; whether they are open is remembered on this device
-const MORE = 'aetheria-audio-more'
-const more = ref((() => { try { return localStorage.getItem(MORE) === '1' } catch { return false } })())
-function toggleMore() { more.value = !more.value; try { localStorage.setItem(MORE, more.value ? '1' : '') } catch { /* storage unavailable */ } }
 
 /* ---------- mixer ---------- */
 const channels = [
@@ -49,51 +46,35 @@ const voiceSpeeds = computed(() => Object.keys(VOICE_SPEEDS).map(v => ({ value: 
 function setVoiceSpeed(v) { st.voiceSpeed = v; speak(t('audio.voiceSample'), 'keeper') }
 
 /* ---------- music ---------- */
-// Each theme's icon and its two colours, which tint its card and the stage while it plays
+// Each song's two colours, which tint the stage while it plays and its mark in the list
 const LOOK = {
-  calm: ['candle-light', '#e2b65a', '#6f5cd2'], voyage: ['compass', '#d9a35b', '#3f8f9a'], adventure: ['pine-tree', '#7fb069', '#e2b65a'],
-  dark: ['mushroom', '#5a4a8a', '#2e6b5a'], cold: ['ice-spell-cast', '#8fd0f2', '#6f7fd2'], frozen: ['ice-golem', '#9fe0ff', '#4a6fbf'],
-  ominous: ['crowned-skull', '#8a2a52', '#3a2a6a'], celestial: ['sun', '#ffe08a', '#a98bff'], dragon: ['dragon-breath', '#e0602a', '#8a2a2a'],
-  dungeon: ['locked-chest', '#6a5a4a', '#3a3a5a'], tower: ['stone-tower', '#c9a04a', '#5a6a9a'], boss: ['dragon-head', '#c0392b', '#5a1a3a'],
-  town: ['beer-horn', '#e2b65a', '#c9853a'], tavern: ['beer-horn', '#c9853a', '#8a4a2a'], market: ['two-coins', '#e2c35a', '#5aa87a'],
-  guild: ['swords-emblem', '#b8862e', '#5a3a8a'], hearth: ['family-house', '#e8a65a', '#a8462a'], chapel: ['church', '#f1e3b0', '#8a9ad8'],
-  festival: ['laurel-crown', '#f2b233', '#e8435a'], labour: ['mining', '#c9a36b', '#5a7a4a'], workshop: ['anvil-impact', '#e07a3a', '#6a6a7a'],
-  farm: ['wheat', '#c9b84a', '#6aa84a'], waters: ['fishing-pole', '#5fa8d3', '#3a6aa8'], stealth: ['hood', '#4a4a6a', '#2a5a5a'],
-  hero: ['crossed-swords', '#e2b65a', '#4a6fbf'], chronicle: ['quill-ink', '#c9b27a', '#6a4a8a'], library: ['bookshelf', '#a8865a', '#4a6a8a'],
-  playful: ['paw-print', '#f2a65a', '#5ab8a8'], starlight: ['crystal-ball', '#a98bff', '#4ad0e0'], rebirth: ['ankh', '#f1e3b0', '#7a5ad8'],
-  dawn: ['sun', '#ffcf8a', '#8ab8e8'], dusk: ['sun', '#e8845a', '#5a3a8a'], meadowsong: ['wheat', '#b8d86a', '#e2c35a'],
-  rainfall: ['family-house', '#6a8aa8', '#3a4a6a'], lantern: ['candle-light', '#f2b25a', '#8a4a3a'], pilgrim: ['church', '#c9b27a', '#4a5a8a'],
-  riverbend: ['fishing-pole', '#6ac8c8', '#4a8a5a'], highlands: ['pine-tree', '#6a9a6a', '#8a8ab8'], orchard: ['wheat', '#e8a65a', '#7ab85a'],
-  embers: ['candle-light', '#e0602a', '#4a2a2a'], moonlit: ['crystal-ball', '#c8d8ff', '#3a3a7a'], sails: ['compass', '#5fa8d3', '#f1e3b0'],
-  caravan: ['two-coins', '#d9a35b', '#a8462a'], cloister: ['church', '#e8dcb0', '#6a5a8a'], frostfire: ['ice-spell-cast', '#8fd0f2', '#e0602a'],
-  wanderer: ['compass', '#a8865a', '#4a6a8a'], lullaby: ['family-house', '#f2c8d8', '#8a9ad8'], harvestmoon: ['wheat', '#f2b233', '#8a3a2a'],
-  starfall: ['crystal-ball', '#ffe08a', '#4a3a9a'], oldroad: ['beer-horn', '#c9a36b', '#5a6a4a'],
+  'glass-lanterns': ['#f2b25a', '#8a4a7a'], 'velvet-dusk': ['#b05a8a', '#4a2a6a'], 'slow-embers': ['#e0703a', '#5a2a3a'],
+  'frostbound-evening': ['#8fd0f2', '#5a6fbf'], 'paper-moon-harbor': ['#f1e3b0', '#3f7f9a'], 'quiet-orbit': ['#a98bff', '#2a3a7a'],
+  'snowlight-avenue': ['#cfe0f5', '#7a8ac8'], 'copper-skyline': ['#d98a4a', '#6a3a5a'], 'afterglow-transit': ['#f28a6a', '#7a4ab0'],
+  'neon-orchard': ['#5ae0b0', '#a04ad0'], 'midnight-ferry': ['#4a8ac8', '#1f2f5a'], 'static-bloom': ['#e88ab8', '#4a5a8a'],
+  'lucid-overpass': ['#6ac8e8', '#5a5ad0'], 'shatter-protocol': ['#e8506a', '#3a3a8a'], 'crimson-margin': ['#c8324a', '#4a1a3a'],
+  'overdrive-cathedral': ['#c9a0f0', '#6a2a5a'], 'last-light-collapse': ['#ffcf8a', '#a84a5a'], 'breakpoint-crown': ['#e2c35a', '#5a3a8a'],
+  'fault-line-waltz': ['#8ab87a', '#3a5a6a'], 'iron-rain-requiem': ['#8a9ab0', '#3a3f5a'],
 }
-const THEME_ICONS = Object.fromEntries(Object.entries(LOOK).map(([k, v]) => [k, v[0]]))
-const colorsOf = id => (LOOK[id] || LOOK.calm).slice(1)
-// The library of themes, by where they are heard
-const GROUPS = [
-  { id: 'road', themes: ['dawn', 'meadowsong', 'riverbend', 'orchard', 'sails', 'highlands', 'oldroad', 'wanderer', 'caravan', 'pilgrim', 'lantern', 'harvestmoon', 'frostfire'] },
-  { id: 'night', themes: ['dusk', 'embers', 'rainfall', 'moonlit', 'starfall', 'cloister', 'lullaby'] },
-  { id: 'realm', themes: ['calm', 'voyage', 'adventure', 'dark', 'cold', 'frozen', 'ominous', 'celestial', 'dragon', 'dungeon', 'tower', 'boss'] },
-  { id: 'town', themes: ['town', 'tavern', 'market', 'guild', 'hearth', 'chapel', 'festival'] },
-  { id: 'work', themes: ['labour', 'workshop', 'farm', 'waters', 'stealth'] },
-  { id: 'story', themes: ['hero', 'chronicle', 'library', 'playful', 'starlight', 'rebirth'] },
-]
-const listening = computed(() => !!nowPlaying.preview)
-function toggleListen() { if (nowPlaying.preview) stopPreview(); else previewTheme(nowPlaying.theme, 30) }
-const modes = computed(() => [{ value: 'auto', label: t('audio.mode.auto') }, { value: 'locked', label: t('audio.mode.locked') }])
-const palettes = computed(() => PALETTES.map(p => ({ value: p, label: t(`audio.palettes.${p}.name`) })))
-function pickTheme(id) {
-  if (st.musicMode === 'locked') st.musicTheme = id
-  previewTheme(id)
-}
-function lockCurrent() { st.musicTheme = nowPlaying.theme; st.musicMode = 'locked' }
-const why = computed(() => {
-  if (nowPlaying.reason === 'preview') return t('audio.why.preview')
-  if (nowPlaying.reason === 'locked') return t('audio.why.locked')
-  return nowPlaying.next ? t('audio.why.shuffle', { next: t(`audio.themes.${nowPlaying.next}`) }) : t('audio.mode.autoHint')
+const colorsOf = id => LOOK[id] || ['#e2b65a', '#6f5cd2']
+const song = computed(() => TRACK_MAP[nowPlaying.id] || TRACK_MAP[st.musicLast] || TRACKS[0])
+const wanted = computed(() => musicWanted(st))
+const favs = computed(() => new Set(Array.isArray(st.musicFavs) ? st.musicFavs : []))
+const onlyFavs = computed(() => !!st.musicFavsOnly)
+const playable = computed(() => new Set(songsFor(st)))
+const scopes = computed(() => [{ value: false, label: t('audio.player.scope.all') }, { value: true, label: t('audio.player.scope.favs') }])
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const total = computed(() => { const list = songsFor(st); return t('audio.player.total', { n: list.length, t: clock(list.reduce((a, id) => a + TRACK_MAP[id].secs, 0)) }) })
+const line = computed(() => {
+  if (nowPlaying.offline) return t('audio.player.offline')
+  if (nowPlaying.ended) return t('audio.player.ended')
+  if (!wanted.value) return t('audio.player.off')
+  if (st.musicRepeat === 'one') return t('audio.player.repeat.one')
+  return nowPlaying.next ? t('audio.player.next', { title: TRACK_MAP[nowPlaying.next].title }) : t('audio.player.lastOne')
 })
+const cycleRepeat = () => { st.musicRepeat = REPEATS[(REPEATS.indexOf(st.musicRepeat) + 1) % REPEATS.length] }
+// Tapping the song that is playing pauses it
+const tapSong = id => (id === nowPlaying.id && (wanted.value || !nowPlaying.offline) ? toggleMusic() : playSong(id))
 function reset() {
   confirm.require({
     header: t('audio.resetTitle'), message: t('audio.resetMessage'), icon: 'pi pi-refresh',
@@ -105,48 +86,61 @@ function reset() {
 
 <template>
   <div class="stack">
-    <!-- The stage: what is playing, drawn as it sounds -->
-    <section class="stage" :style="{ '--a': colorsOf(nowPlaying.theme)[0], '--b': colorsOf(nowPlaying.theme)[1] }">
-      <SoundStage :colors="colorsOf(nowPlaying.theme)" :active="st.music !== false || listening" />
+    <!-- The stage: the song playing, drawn as it sounds, and its controls -->
+    <section class="stage" :style="{ '--a': colorsOf(song.id)[0], '--b': colorsOf(song.id)[1] }">
+      <SoundStage :colors="colorsOf(song.id)" :active="nowPlaying.playing" />
       <div class="stage-body">
-        <div class="stage-kicker">{{ $t('audio.nowPlaying') }}</div>
-        <h2 class="stage-title">{{ $t(`audio.themes.${nowPlaying.theme}`) }}</h2>
-        <div class="stage-why">{{ why }}</div>
-        <div class="stage-intensity" :aria-label="$t('audio.intensity', { n: nowPlaying.intensity })" v-tooltip.top="$t('audio.intensityTip')">
-          <i v-for="n in 4" :key="n" :class="{ on: n - 1 <= nowPlaying.intensity }" />
+        <div class="stage-kicker">{{ $t('audio.nowPlaying') }} · {{ $t('audio.player.playing', { n: TRACKS.indexOf(song) + 1, total: TRACKS.length }) }}</div>
+        <div class="stage-head">
+          <h2 class="stage-title">{{ song.title }}</h2>
+          <button class="round" :class="{ lit: favs.has(song.id) }" :aria-pressed="favs.has(song.id)" :aria-label="$t(favs.has(song.id) ? 'audio.player.unfav' : 'audio.player.fav')"
+            v-tooltip.top="$t(favs.has(song.id) ? 'audio.player.unfav' : 'audio.player.fav')" @click="toggleFav(st, song.id)"><i class="pi" :class="favs.has(song.id) ? 'pi-heart-fill' : 'pi-heart'" /></button>
+        </div>
+        <div class="stage-next" aria-live="polite">{{ line }}</div>
+        <div class="seek">
+          <span class="tnum">{{ clock(nowPlaying.at) }}</span>
+          <input type="range" min="0" :max="Math.floor(nowPlaying.secs || song.secs)" step="1" :value="Math.floor(nowPlaying.at)" :disabled="!nowPlaying.id"
+            :style="{ '--at': (nowPlaying.at / (nowPlaying.secs || song.secs)) * 100 + '%' }" :aria-label="$t('audio.player.seek')" :aria-valuetext="clock(nowPlaying.at)" @input="e => seekSong(+e.target.value)" />
+          <span class="tnum">{{ clock(nowPlaying.secs || song.secs) }}</span>
         </div>
         <div class="stage-controls">
-          <button class="listen" :class="{ on: listening }" :aria-label="$t(listening ? 'audio.stopPreview' : 'audio.listen')" @click="toggleListen">
-            <i class="pi" :class="listening ? 'pi-pause' : 'pi-play'" />
+          <button class="round" :class="{ lit: st.musicShuffle }" :aria-pressed="!!st.musicShuffle" :aria-label="$t(st.musicShuffle ? 'audio.player.shuffleOn' : 'audio.player.shuffleOff')"
+            v-tooltip.top="$t(st.musicShuffle ? 'audio.player.shuffleOn' : 'audio.player.shuffleOff')" @click="st.musicShuffle = !st.musicShuffle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.3 4-3M13.5 10c1-1.7 2.2-3 4-3H21M18.5 4.5 21 7l-2.5 2.500M18.5 14.5 21 17l-2.5 2.5" /></svg>
           </button>
-          <div class="mode-pill" role="radiogroup">
-            <button v-for="m in modes" :key="m.value" role="radio" :aria-checked="st.musicMode === m.value" :class="{ on: st.musicMode === m.value }" @click="st.musicMode = m.value">{{ m.label }}</button>
-          </div>
-          <button class="ghost" :aria-label="$t('audio.skip')" v-tooltip.top="$t('audio.skip')" @click="skipTheme"><i class="pi pi-step-forward" /></button>
-          <button v-if="st.musicMode === 'auto'" class="ghost" @click="lockCurrent"><i class="pi pi-lock" /> {{ $t('audio.keepThis') }}</button>
+          <button class="round big" :aria-label="$t('audio.player.prev')" v-tooltip.top="$t('audio.player.prev')" @click="prevSong"><i class="pi pi-step-backward-alt" /></button>
+          <button class="listen" :class="{ on: nowPlaying.playing }" :aria-label="$t(wanted ? 'audio.player.pause' : 'audio.player.play')" @click="toggleMusic"><i class="pi" :class="wanted ? 'pi-pause' : 'pi-play'" /></button>
+          <button class="round big" :aria-label="$t('audio.player.nextSong')" v-tooltip.top="$t('audio.player.nextSong')" @click="nextSong"><i class="pi pi-step-forward-alt" /></button>
+          <button class="round" :class="{ lit: st.musicRepeat !== 'off' }" :aria-label="$t(`audio.player.repeat.${st.musicRepeat}`)" v-tooltip.top="$t(`audio.player.repeat.${st.musicRepeat}`)" @click="cycleRepeat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9.500A3.5 3.5 0 0 1 7.5 6H20M17 3l3 3-3 3M20 13v1.500a3.5 3.5 0 0 1-3.5 3.500H4M7 21l-3-3 3-3" /></svg>
+            <b v-if="st.musicRepeat === 'one'" class="one" aria-hidden="true">1</b>
+          </button>
         </div>
-        <p class="stage-hint">{{ $t(st.musicMode === 'locked' ? 'audio.mode.lockedHint' : 'audio.mode.autoHint') }}</p>
       </div>
     </section>
 
-    <!-- The library of themes -->
-    <section class="panel pad">
-      <h3 class="panel-title"><GameIcon name="crystal-ball" /> {{ $t('audio.themesTitle') }}</h3>
-      <p class="small muted" style="margin-top:0">{{ $t(st.musicMode === 'locked' ? 'audio.themesLocked' : 'audio.themesIntro') }}</p>
-      <div v-for="g in GROUPS" :key="g.id" class="theme-group">
-        <div class="group-name">{{ $t('audio.groups.' + g.id) }}</div>
-        <div class="cards">
-          <button v-for="id in g.themes" :key="id" class="card-theme"
-            :class="{ playing: nowPlaying.theme === id, chosen: st.musicMode === 'locked' && st.musicTheme === id }"
-            :style="{ '--a': colorsOf(id)[0], '--b': colorsOf(id)[1] }" @click="pickTheme(id)">
-            <span class="card-glow" />
-            <GameIcon :name="THEME_ICONS[id]" :size="22" />
-            <span class="card-name">{{ $t(`audio.themes.${id}`) }}</span>
-            <span v-if="nowPlaying.theme === id" class="eq" aria-hidden="true"><i /><i /><i /><i /></span>
-            <i v-else class="pi pi-play card-play" />
-          </button>
+    <!-- The songs -->
+    <section class="panel pad songs-panel">
+      <div class="songs-head">
+        <div class="grow">
+          <h3 class="panel-title" style="margin-bottom:4px"><GameIcon name="crystal-ball" /> {{ $t('audio.player.library') }} <span class="small faint">{{ total }}</span></h3>
+          <p class="small muted" style="margin:0">{{ $t(onlyFavs && !favs.size ? 'audio.player.noFavs' : 'audio.player.intro') }}</p>
         </div>
+        <SelectButton :modelValue="onlyFavs" :options="scopes" optionLabel="label" optionValue="value" :allowEmpty="false" size="small" :aria-label="$t('audio.player.scope.label')" @update:modelValue="v => (st.musicFavsOnly = v)" />
       </div>
+      <ol class="songs">
+        <li v-for="(s, i) in TRACKS" :key="s.id" class="song" :class="{ playing: song.id === s.id, out: !playable.has(s.id) }" :style="{ '--a': colorsOf(s.id)[0], '--b': colorsOf(s.id)[1] }">
+          <button class="song-play" :aria-label="$t('audio.player.playSong', { title: s.title })" :aria-current="song.id === s.id || undefined" @click="tapSong(s.id)">
+            <span class="song-mark">
+              <span v-if="song.id === s.id && nowPlaying.playing" class="eq" aria-hidden="true"><i /><i /><i /></span>
+              <template v-else><span class="song-n tnum">{{ i + 1 }}</span><i class="pi pi-play song-go" /></template>
+            </span>
+            <span class="song-title">{{ s.title }}</span>
+            <span class="song-time tnum">{{ clock(s.secs) }}</span>
+          </button>
+          <button class="song-fav" :class="{ on: favs.has(s.id) }" :aria-pressed="favs.has(s.id)" :aria-label="`${$t(favs.has(s.id) ? 'audio.player.unfav' : 'audio.player.fav')}: ${s.title}`" @click="toggleFav(st, s.id)"><i class="pi" :class="favs.has(s.id) ? 'pi-heart-fill' : 'pi-heart'" /></button>
+        </li>
+      </ol>
     </section>
 
     <!-- Mixer -->
@@ -190,34 +184,6 @@ function reset() {
       </div>
     </div>
 
-    <!-- The rest of the music settings stay folded until asked for -->
-    <button class="fold" :aria-expanded="more" @click="toggleMore">
-      <GameIcon name="magic-swirl" :size="16" />
-      <span class="grow"><b>{{ $t('audio.moreTitle') }}</b><span class="small muted block">{{ $t('audio.moreHint') }}</span></span>
-      <i class="pi" :class="more ? 'pi-angle-up' : 'pi-angle-down'" />
-    </button>
-    <div v-show="more" class="stack">
-    <!-- How the music sounds -->
-    <div class="panel pad">
-      <h3 class="panel-title"><GameIcon name="magic-swirl" /> {{ $t('audio.styleTitle') }}</h3>
-      <div class="stack" style="gap:14px">
-        <div>
-          <div class="small muted" style="margin-bottom:6px">{{ $t('audio.palette') }}</div>
-          <SelectButton v-model="st.palette" :options="palettes" optionLabel="label" optionValue="value" :allowEmpty="false" size="small" @update:modelValue="previewTheme(nowPlaying.theme, 10)" />
-          <div class="small faint" style="margin-top:6px">{{ $t(`audio.palettes.${st.palette}.desc`) }}</div>
-        </div>
-        <div>
-          <div class="row small"><span class="muted grow">{{ $t('audio.tempo') }}</span><b class="tnum">{{ st.tempo }}%</b></div>
-          <Slider v-model="st.tempo" :min="60" :max="140" :step="5" :aria-label="$t('audio.tempo')" />
-        </div>
-        <div>
-          <div class="row small"><span class="muted grow">{{ $t('audio.density') }}</span><b class="tnum">{{ st.density }}%</b></div>
-          <Slider v-model="st.density" :min="0" :max="100" :step="5" :aria-label="$t('audio.density')" />
-          <div class="small faint" style="margin-top:6px">{{ $t('audio.densityHint') }}</div>
-        </div>
-      </div>
-    </div>
-    </div>
   </div>
 </template>
 
@@ -229,50 +195,56 @@ function reset() {
 .stage-kicker { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(244, 238, 226, 0.6); }
 .stage-title { margin: 4px 0 2px; font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 5vw, 46px); letter-spacing: 0.03em; line-height: 1.05;
   background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--a) 70%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.stage-why { font-size: 13.5px; color: rgba(244, 238, 226, 0.7); }
-.stage-intensity { display: flex; gap: 5px; margin: 12px 0 16px; width: max-content; }
-.stage-intensity i { width: 22px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.15); transition: background 0.4s; }
-.stage-intensity i.on { background: linear-gradient(90deg, var(--a), var(--b)); box-shadow: 0 0 10px color-mix(in srgb, var(--a) 70%, transparent); }
-.stage-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.listen { width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #12101a; font-size: 18px;
+.stage-head { display: flex; align-items: center; gap: 14px; }
+.stage-next { font-size: 13.5px; color: rgba(244, 238, 226, 0.7); min-height: 1.4em; }
+.seek { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; font-size: 12px; color: rgba(244, 238, 226, 0.7); }
+.seek input { flex: 1; min-width: 0; height: 18px; margin: 0; background: none; appearance: none; cursor: pointer; }
+.seek input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--a) var(--at), rgba(255, 255, 255, 0.18) var(--at)); }
+.seek input::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); }
+.seek input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--a); }
+.seek input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px color-mix(in srgb, var(--a) 80%, transparent); }
+.seek input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+.stage-controls { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.listen { width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #12101a; font-size: 19px;
   background: linear-gradient(135deg, #fff, color-mix(in srgb, var(--a) 60%, #fff)); box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--a) 80%, transparent); transition: transform 0.2s; }
 .listen:hover { transform: scale(1.06); }
-.listen.on { animation: breathe 2.4s ease-in-out infinite; }
-@keyframes breathe { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--a) 18%, transparent), 0 10px 30px -8px color-mix(in srgb, var(--a) 80%, transparent); } }
-.mode-pill { display: flex; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); }
-.mode-pill button { border: 0; background: none; color: rgba(244, 238, 226, 0.7); font: inherit; font-size: 13px; padding: 7px 16px; border-radius: 999px; cursor: pointer; }
-.mode-pill button.on { background: rgba(255, 255, 255, 0.16); color: #fff; }
-.ghost { border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.04); color: rgba(244, 238, 226, 0.85); font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
-.ghost:hover { background: rgba(255, 255, 255, 0.1); }
-.stage-hint { margin: 12px 0 0; font-size: 12.5px; color: rgba(244, 238, 226, 0.5); max-width: 60ch; }
-.listen:focus-visible, .mode-pill button:focus-visible, .ghost:focus-visible, .card-theme:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.round { position: relative; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: none; color: rgba(244, 238, 226, 0.6); font-size: 16px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.round:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.round.big { font-size: 20px; color: rgba(244, 238, 226, 0.9); }
+.round.lit { color: color-mix(in srgb, var(--a) 75%, #fff); }
+.round svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.one { position: absolute; top: 3px; right: 3px; min-width: 14px; border-radius: 7px; background: #fff; color: #12101a; font-size: 10px; line-height: 14px; text-align: center; }
+.listen:focus-visible, .round:focus-visible, .seek input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-/* The library */
-.theme-group + .theme-group { margin-top: 16px; }
-.group-name { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
-.cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 2px; padding: 2px 2px 8px; margin: 0 -2px;
-  }
-.card-theme { flex: 0 0 172px; scroll-snap-align: start; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-height: 104px; padding: 14px; border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08); color: #f4eee2; font: inherit; text-align: start; cursor: pointer;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--a) 38%, #0d0b16), color-mix(in srgb, var(--b) 45%, #0a0912)); transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
-.card-glow { position: absolute; inset: -40% -20% auto auto; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--a) 60%, transparent), transparent 70%); opacity: 0.6; pointer-events: none; }
-.card-theme .gi { position: relative; color: rgba(255, 255, 255, 0.9); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4)); }
-.card-name { position: relative; font-weight: 700; font-size: 14px; line-height: 1.2; }
-.card-play { position: absolute; right: 12px; bottom: 12px; font-size: 11px; color: rgba(255, 255, 255, 0.55); opacity: 0; transition: opacity 0.2s; }
-.card-theme:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--a) 70%, #000); }
-.card-theme:hover .card-play { opacity: 1; }
-.card-theme.playing { border-color: rgba(255, 255, 255, 0.45); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 14px 34px -14px color-mix(in srgb, var(--a) 90%, #000); }
-.card-theme.chosen::after { content: ''; position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
-.eq { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+/* The songs */
+.songs-head { display: flex; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 12px; }
+.songs-head .grow { flex: 1 1 260px; }
+.songs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 18px; }
+/* Two columns, read downwards, only where the panel itself has room for them */
+.songs-panel { container-type: inline-size; }
+@container (min-width: 560px) { .songs { grid-auto-flow: column; grid-template: repeat(10, auto) / repeat(2, minmax(0, 1fr)); } }
+.song { display: flex; align-items: center; border-radius: 12px; transition: background 0.2s, opacity 0.2s; }
+.song:hover { background: var(--tint-1); }
+.song.playing { background: linear-gradient(90deg, color-mix(in srgb, var(--a) 20%, transparent), transparent); }
+.song.out { opacity: 0.5; }
+.song-play { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 7px 4px 7px 8px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.song-mark { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-size: 12px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--a) 70%, #14101e), color-mix(in srgb, var(--b) 80%, #14101e)); }
+.song-go { display: none; font-size: 12px; }
+.song-play:hover .song-n { display: none; } .song-play:hover .song-go { display: block; }
+.song-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.song-time { color: var(--muted); font-size: 12.5px; }
+.song-fav { flex-shrink: 0; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--faint); font-size: 15px; cursor: pointer; }
+.song-fav:hover { color: var(--ink); }
+.song-fav.on { color: #e0607a; }
+.song-play:focus-visible, .song-fav:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
 .eq i { width: 3px; background: #fff; border-radius: 1px; animation: eq 0.9s ease-in-out infinite; }
-.eq i:nth-child(2) { animation-delay: -0.3s; } .eq i:nth-child(3) { animation-delay: -0.6s; } .eq i:nth-child(4) { animation-delay: -0.15s; }
+.eq i:nth-child(2) { animation-delay: -0.3s; } .eq i:nth-child(3) { animation-delay: -0.6s; }
 @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 14px; } }
-@media (prefers-reduced-motion: reduce) { .eq i, .listen.on { animation: none; } .card-theme { transition: none; } }
-:root[data-motion='reduce'] .eq i, :root[data-motion='reduce'] .listen.on { animation: none; }
-@media (max-width: 600px) { .stage { min-height: 300px; } .stage-body { padding: 20px 18px 18px; } .card-theme { flex-basis: 140px; } }
-.fold { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.fold:hover { border-color: var(--line-hi); }
-.fold .gi { color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 9px; } }
+:root[data-motion='reduce'] .eq i { animation: none; height: 9px; }
+@media (max-width: 600px) { .stage { min-height: 300px; } .stage-body { padding: 20px 18px 18px; } .stage-controls { gap: 8px; } }
 .profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .profile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; border-radius: 12px; cursor: pointer; text-align: start;
   border: 1px solid var(--line); background: var(--tint-1); color: inherit; font: inherit; }

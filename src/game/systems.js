@@ -57,8 +57,8 @@ export const extraState = () => ({
     textSize: 'normal', toasts: 'all', goalBar: true, offlineSummary: true,
     // Vision: colours for colour-blind players, high contrast and a plain font
     colorBlind: false, highContrast: false, plainFont: false,
-    // Sound settings added later: alerts, packs, palettes, music mode and accessibility
-    ...AUDIO_DEFAULTS, cues: {},
+    // Sound settings added later: alerts, packs, how the songs play and accessibility
+    ...AUDIO_DEFAULTS, cues: {}, musicFavs: [],
   },
   dungeonsBy: {},
 })

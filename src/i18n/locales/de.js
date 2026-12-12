@@ -382,7 +382,6 @@ export default {
     audio: "Ton und Musik",
     masterVol: "Gesamtlautstärke",
     music: "Musik",
-    musicHint: "Fünfzig ruhige Themen in zufälliger Reihenfolge, wo immer du bist.",
     ambience: "Umgebungsgeräusche",
     ambienceHint: "Regen, Wind, Donner, Vögel und Grillen, passend zum Wetter.",
     soundHint: "Kurze Töne für Stufenaufstiege, Beute und Aufträge.",

@@ -1,9 +1,9 @@
 /*
-  INSTRUMENTS — how each part of a theme is played on a WebAudio context.
+  INSTRUMENTS — how each part of a short phrase is played on a WebAudio context.
   Plucked, struck and percussive sounds are rendered once per note (audio/dsp.js) and played back
   from a buffer. Sustained sounds (strings, choir, organ, flute, horn) are built live, with their own
   envelopes, filters and a delayed vibrato, because they need to swell and breathe.
-  `playNote(graph, event, at, palette)` is the one entry point; a graph is what mixer.js builds.
+  `playNote(graph, event, at)` is the one entry point; a graph is what mixer.js builds.
 */
 import { pluckString, fmBell, frameDrum, tambourine, shaker, timpani, anvil, swell } from './dsp.js'
 
@@ -52,25 +52,6 @@ function bufferFor(ctx, instr, midi) {
   buf.getChannelData(0).set(data)
   cache.set(key, buf)
   return buf
-}
-// Render the notes a theme will need before it plays, so the first bars never stutter
-// Render the notes a theme will need, a few at a time while the page is idle, so the first bars never
-// stutter and switching screens never stalls the game; a note needed sooner is rendered on the spot
-const queues = new WeakMap()
-export function warmUp(ctx, notes, now = false) {
-  const todo = notes.filter(([instr]) => SAMPLED.has(instr))
-  if (now || typeof setTimeout === 'undefined') { for (const [instr, midi] of todo) bufferFor(ctx, instr, midi); return }
-  let q = queues.get(ctx)
-  if (!q) queues.set(ctx, (q = []))
-  const idle = q.length === 0
-  q.push(...todo)
-  if (!idle) return
-  const step = () => {
-    const until = Date.now() + 6
-    while (q.length && Date.now() < until) { const [instr, midi] = q.shift(); bufferFor(ctx, instr, midi) }
-    if (q.length) setTimeout(step, 16)
-  }
-  setTimeout(step, 0)
 }
 
 /* ---------------- wave shapes for the live instruments ---------------- */
@@ -255,20 +236,7 @@ function playLive(g, ev, at, held) {
   }
 }
 
-// The palette swaps who plays: the harp palette gives melodies and chords to plucked strings, the retro
-// one to a chip voice
-function remap(instr, part, palette) {
-  if (palette === 'retro' && !DRUMS.has(instr)) return 'chip'
-  if (palette === 'harp') {
-    if (part === 'lead' && !['bell', 'celesta'].includes(instr)) return 'harp'
-    if (part === 'accomp') return instr === 'celesta' || instr === 'bell' ? instr : 'harp'
-  }
-  return instr
-}
-
-export function playNote(g, ev, at, palette = 'soft') {
-  const instr = remap(ev.instr, ev.part, palette)
-  const e = instr === ev.instr ? ev : { ...ev, instr }
-  if (SAMPLED.has(instr)) playSampled(g, e, at)
-  else playLive(g, e, at, ev.part)
+export function playNote(g, ev, at) {
+  if (SAMPLED.has(ev.instr)) playSampled(g, ev, at)
+  else playLive(g, ev, at, ev.part)
 }
