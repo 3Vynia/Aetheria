@@ -48,6 +48,8 @@ const POLICY = {
   'default-src': "'self'",
   // itch.io adds a script of its own to the games it hosts
   'script-src': "'self' https://static.itch.io",
+  // and that script tells itch.io the game is open
+  'connect-src': "'self' https://itch.io",
   // Vue and PrimeVue write styles as they go; the last address has the Korean, Japanese and Chinese letters
   'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com",
   'font-src': "'self' data: https://fonts.gstatic.com",
